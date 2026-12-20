@@ -28,6 +28,9 @@
 
 ---
 
+> [!TIP]
+> New to building with AI? specstarter is one step of **[howtovibe](https://abdullahafaq.github.io/howtovibe/)**, a free course on vibe coding the proper way: plan, structure, prompt, secure and ship like an engineer.
+
 You answer six short questions, mostly by clicking. specstarter writes a structured spec prompt: what the app does, who it's for, its pages, its data, its stack, what not to build yet, how the AI should work and the safety basics it must never skip. You paste that into your AI tool instead of a one-line wish.
 
 It's all templates. There's no AI inside, no API key, no account and no server. Everything happens in your browser.
