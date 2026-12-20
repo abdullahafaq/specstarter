@@ -388,8 +388,8 @@ describe("tip line", () => {
     expect(output.endsWith("\n\n")).toBe(false);
   });
 
-  it("mentions vibeguard and groundwork", () => {
-    expect(TIP_LINE).toContain("npx vibeguard");
+  it("mentions vibepatrol and groundwork", () => {
+    expect(TIP_LINE).toContain("npx vibepatrol");
     expect(TIP_LINE).toContain("groundwork");
   });
 });

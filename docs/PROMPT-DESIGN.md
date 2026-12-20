@@ -27,7 +27,7 @@ The prompt fixes that by doing three things:
 | 7 | How to work | Ask up to five questions first, propose a file structure and wait, build a walking skeleton, then one page at a time, keep a `TODO.md`, small commits, a README, tests for the core logic, and stop after the same error comes back twice. | The model dumping 40 files in one go that don't run, with no way to tell what's finished, or looping on the same bug for an hour. |
 | 8 | Non-negotiables | Basic security and quality rules, plus a few extra ones for your kind of app (a booking site gets "prevent double booking in the database", for example). Rules that don't fit your stack are left out: a site with no server isn't told to validate on the server. | Keys in frontend code, tables anyone can read, unchecked input, and pages that break on a phone. |
 | 9 | Definition of done | A checklist with one line per page, plus the basics (works on a phone, no secrets in the repo, tests pass, deployed, nothing out of scope was built). | "Done" meaning whatever the model decides it means. With a checklist, you both know when v1 is finished. |
-| 10 | Tip | One closing line suggesting `npx vibeguard` before you ship, and groundwork if you want the full kickoff. Both are optional. | Shipping a leaked key you never noticed. |
+| 10 | Tip | One closing line suggesting `npx vibepatrol` before you ship, and groundwork if you want the full kickoff. Both are optional. | Shipping a leaked key you never noticed. |
 
 Sections with nothing in them are left out rather than printed empty, so a short spec stays short.
 

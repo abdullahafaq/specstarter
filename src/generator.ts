@@ -60,13 +60,13 @@ export const TARGETS: readonly TargetOption[] = [
 ];
 
 export interface GenerateOptions {
-  /** Adds the closing tip line about vibeguard and groundwork. Default: true. */
+  /** Adds the closing tip line about vibepatrol and groundwork. Default: true. */
   includeTip?: boolean;
 }
 
 /** The closing tip line. Exported so the UI and tests can refer to it. */
 export const TIP_LINE =
-  "Tip: run `npx vibeguard` in the project before you ship, to catch leaked keys and missing access rules. For a full project kickoff (PRD, architecture, threat model), see groundwork: https://github.com/abdullahafaq/groundwork";
+  "Tip: run `npx vibepatrol` in the project before you ship, to catch leaked keys and missing access rules. For a full project kickoff (PRD, architecture, threat model), see groundwork: https://github.com/abdullahafaq/groundwork";
 
 // ---------------------------------------------------------------------------------------------------
 // Resolving the state into something easy to render

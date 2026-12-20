@@ -179,7 +179,7 @@ specstarter is one of three small tools I've built for people starting out with 
 | Project | What it is |
 | --- | --- |
 | [groundwork](https://github.com/abdullahafaq/groundwork) | The full professional kickoff as a Claude Code plugin: PRD, design, architecture, threat model, infra plan, roadmap and a properly set-up repo. specstarter is the two-minute version. |
-| [vibeguard](https://github.com/abdullahafaq/vibeguard) | A safety scan for AI-built apps. Run `npx vibeguard` before you ship to catch leaked keys and missing access rules. |
+| [vibepatrol](https://github.com/abdullahafaq/vibepatrol) | A safety scan for AI-built apps. Run `npx vibepatrol` before you ship to catch leaked keys and missing access rules. |
 
 ## Contributing
 
