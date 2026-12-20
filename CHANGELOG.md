@@ -4,6 +4,14 @@ All notable changes to specstarter are written down here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.3] - 2026-12-21
+
+### Fixed
+
+- Invite-only apps (Internal tool) call the sign-in page "Sign in" in the pages table and build plan, not "Sign up and sign in".
+- Editing a custom page whose access level no longer exists shows the safe default (signed-in) instead of a blank select.
+- On very narrow phones the header's GitHub link shows only its icon, so nothing is cut off.
+
 ## [0.2.2] - 2026-12-21
 
 Fixes from a second audit of the app and the docs.
@@ -91,6 +99,7 @@ The first release.
 - Docs: [CUSTOMISING.md](docs/CUSTOMISING.md) for adding app types, pages, data and stacks, and [PROMPT-DESIGN.md](docs/PROMPT-DESIGN.md) for why the prompt is built the way it is.
 - CI (lint, typecheck, test and build) and automatic deploys to GitHub Pages.
 
+[0.2.3]: https://github.com/abdullahafaq/specstarter/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/abdullahafaq/specstarter/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/abdullahafaq/specstarter/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/abdullahafaq/specstarter/compare/v0.1.0...v0.2.0

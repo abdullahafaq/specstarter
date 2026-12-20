@@ -80,7 +80,7 @@ export interface PageOption {
   /** Replaces `doneWhen` when the app has no accounts, so a check never mentions signing in. */
   doneWhenNoAccounts?: string;
   /** Replaces `purpose` and `doneWhen` when an admin creates every account (no public sign-up). */
-  inviteOnly?: { purpose: string; doneWhen: string };
+  inviteOnly?: { label?: string; purpose: string; doneWhen: string };
   appliesTo: AppliesTo;
 }
 

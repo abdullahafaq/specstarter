@@ -26,6 +26,7 @@ describe("every preset reads consistently", () => {
           expect(lower).toContain("no public sign-up");
           expect(lower).not.toContain("i can sign up");
           expect(lower).not.toContain("create an account");
+          expect(output).not.toContain("Sign up and sign in");
         }
 
         if (appType.platform === "api") {

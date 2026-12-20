@@ -41,6 +41,7 @@ export const PAGES: PageOption[] = [
     access: "public",
     doneWhen: "I can sign up, sign out, sign in again, and a wrong password shows an error",
     inviteOnly: {
+      label: "Sign in",
       purpose: "Sign in with an account an admin created, sign out and reset a forgotten password.",
       doneWhen: "I can sign in with an account an admin made, sign out, and a wrong password shows an error",
     },

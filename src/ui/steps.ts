@@ -296,7 +296,15 @@ export const STEPS: StepDef[] = [
           ],
           items: ctx.state.customPages,
           max: LIMITS.customItems,
-          read: (page) => ({ name: page.name, does: page.does, access: page.access }),
+          // An access level the current account model no longer offers (admin after switching to single)
+          // shows as the safe default, never blank and never public.
+          read: (page) => ({
+            name: page.name,
+            does: page.does,
+            access: accessOptions.some((o) => o.value === page.access)
+              ? page.access
+              : defaultCustomAccess(mode),
+          }),
           make: (v) => {
             const access = accessOptions.some((o) => o.value === v.access)
               ? (v.access as CustomAccess)

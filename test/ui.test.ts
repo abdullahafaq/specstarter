@@ -93,7 +93,9 @@ describe("custom pages when the account model changes", () => {
     click(single);
     click(railStep("Pages"));
     click(document.querySelector("button[aria-label='Edit Staff area']"));
-    // "admin" is not offered under one kind of user, so the select has nothing to show.
+    // "admin" is not offered under one kind of user, so the form shows the safe default instead of a blank.
+    const access = document.querySelector<HTMLSelectElement>("select[id^='own-access']");
+    expect(access?.value).toBe("signed-in");
     click(
       [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
         b.textContent?.includes("Save changes"),

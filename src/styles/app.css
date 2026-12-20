@@ -527,3 +527,10 @@
     transform: translateY(8px);
   }
 }
+
+/* Very narrow phones: the GitHub link keeps its icon and accessible name, and drops the word. */
+@media (max-width: 22.5rem) {
+  .header-link__text {
+    display: none;
+  }
+}

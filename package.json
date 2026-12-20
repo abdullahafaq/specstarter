@@ -1,6 +1,6 @@
 {
   "name": "specstarter",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "Turn a vague app idea into a build spec your AI coding tool can follow.",
   "keywords": [

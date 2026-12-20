@@ -236,11 +236,12 @@ function deployTarget(ctx: Context): string {
 }
 
 /** A page's purpose and check, worded for the account model (no accounts, or invite-only). */
-function pageText(page: PageOption, ctx: Context): { purpose: string; doneWhen: string } {
-  if (ctx.appType?.inviteOnly && ctx.hasAccounts && page.inviteOnly) return page.inviteOnly;
+function pageText(page: PageOption, ctx: Context): { label: string; purpose: string; doneWhen: string } {
+  if (ctx.appType?.inviteOnly && ctx.hasAccounts && page.inviteOnly)
+    return { ...page.inviteOnly, label: page.inviteOnly.label ?? page.label };
   if (!ctx.hasAccounts && page.doneWhenNoAccounts)
-    return { purpose: page.purpose, doneWhen: page.doneWhenNoAccounts };
-  return { purpose: page.purpose, doneWhen: page.doneWhen };
+    return { label: page.label, purpose: page.purpose, doneWhen: page.doneWhenNoAccounts };
+  return { label: page.label, purpose: page.purpose, doneWhen: page.doneWhen };
 }
 
 function hasPages(ctx: Context): boolean {
@@ -300,7 +301,7 @@ function pagesSection(ctx: Context): string | null {
   // With a build plan each purpose is stated once, as that task's text, so the table only says who can see it.
   const withPurpose = !hasBuildPlan(ctx);
   const rows = ctx.pages.map((page) => {
-    const cells = [escapeCell(page.label)];
+    const cells = [escapeCell(pageText(page, ctx).label)];
     if (withPurpose) cells.push(escapeCell(pageText(page, ctx).purpose));
     cells.push(whoCanSee(page.access, ctx.accountMode));
     return cells;
@@ -534,7 +535,7 @@ function buildPlanSection(ctx: Context): string | null {
 
   for (const page of ctx.pages) {
     const text = pageText(page, ctx);
-    add(page.label, text.purpose, `${text.doneWhen}.`);
+    add(text.label, text.purpose, `${text.doneWhen}.`);
   }
   if (ctx.platform === "api") {
     const resources = [
@@ -684,7 +685,10 @@ function doneItems(ctx: Context): string[] {
     items.push(`Lint, typecheck and tests pass, and the tests cover ${testFocus(ctx)}.`);
     items.push(platformDone(ctx));
   } else {
-    for (const page of ctx.pages) items.push(`**${page.label}**: ${pageText(page, ctx).purpose}`);
+    for (const page of ctx.pages) {
+      const text = pageText(page, ctx);
+      items.push(`**${text.label}**: ${text.purpose}`);
+    }
     for (const custom of ctx.customPages)
       items.push(
         custom.does
