@@ -3,7 +3,9 @@ import {
   ACCOUNT_MODES,
   APP_TYPES,
   AUDIENCES,
+  allOptions,
   appliesTo,
+  CUSTOM_STACK_ID,
   ENTITIES,
   getAppType,
   getEntity,
@@ -49,8 +51,62 @@ describe("catalogues", () => {
     expect(ACCOUNT_MODES.map((mode) => mode.id)).toEqual(["none", "single", "roles"]);
   });
 
-  it("puts pick-for-me first in the stacks", () => {
+  it("gives every page a short, observable doneWhen without dashes", () => {
+    for (const page of PAGES) {
+      expect(page.doneWhen.trim(), page.id).not.toBe("");
+      expect(page.doneWhen.split(/\s+/).length, page.id).toBeLessThanOrEqual(20);
+      expect(page.doneWhen, page.id).not.toMatch(/[\u2013\u2014]|\.$/);
+    }
+  });
+
+  it("gives every real stack default commands, and pick-for-me none", () => {
+    for (const stack of STACKS) {
+      const commands = Object.values(stack.commands);
+      if (stack.id === PICK_FOR_ME_ID) expect(commands).toEqual([]);
+      else expect(stack.commands.run?.trim()).toBeTruthy();
+      for (const command of commands) expect(command.trim()).not.toBe("");
+    }
+  });
+
+  it("puts pick-for-me first in the stacks, and offers a custom stack", () => {
     expect(STACKS[0]?.id).toBe(PICK_FOR_ME_ID);
+    const custom = STACKS.find((stack) => stack.id === CUSTOM_STACK_ID);
+    expect(custom?.label).toBe("Choose my own");
+    expect(custom?.summary).toBe("Type your own tools for each part.");
+  });
+
+  it("covers the common beginner pages and data", () => {
+    for (const id of [
+      "search-results",
+      "notifications",
+      "onboarding",
+      "pricing",
+      "contact",
+      "about",
+      "privacy-terms",
+      "help-faq",
+      "checkout",
+      "admin-users",
+      "team",
+    ])
+      expect(getPage(id), `page ${id}`).toBeDefined();
+    for (const id of [
+      "tag",
+      "comment",
+      "message",
+      "notification",
+      "invite",
+      "workspace",
+      "payment-record",
+      "settings",
+    ])
+      expect(getEntity(id), `entity ${id}`).toBeDefined();
+  });
+
+  it("allOptions lists every option in catalogue order, whatever the app type", () => {
+    expect(allOptions(PAGES).map((page) => page.id)).toEqual(PAGES.map((page) => page.id));
+    expect(allOptions(PAGES)).not.toBe(PAGES);
+    expect(allOptions(ENTITIES)).toHaveLength(ENTITIES.length);
   });
 
   it("contains no em dashes in any user-facing text", () => {

@@ -3,11 +3,21 @@ import { ACCOUNT_MODES, AUDIENCES } from "./audiences";
 import { ENTITIES } from "./entities";
 import { NOT_BUILD } from "./notBuild";
 import { PAGES } from "./pages";
-import { PICK_FOR_ME_ID, STACKS } from "./stacks";
+import { CUSTOM_STACK_ID, PICK_FOR_ME_ID, STACKS } from "./stacks";
 import type { AppliesTo, AppType, EntityOption, Option, PageOption, StackOption } from "./types";
 
 export type * from "./types";
-export { ACCOUNT_MODES, APP_TYPES, AUDIENCES, ENTITIES, NOT_BUILD, PAGES, PICK_FOR_ME_ID, STACKS };
+export {
+  ACCOUNT_MODES,
+  APP_TYPES,
+  AUDIENCES,
+  CUSTOM_STACK_ID,
+  ENTITIES,
+  NOT_BUILD,
+  PAGES,
+  PICK_FOR_ME_ID,
+  STACKS,
+};
 
 function byId<T extends { id: string }>(list: readonly T[]): ReadonlyMap<string, T> {
   return new Map(list.map((item) => [item.id, item]));
@@ -46,4 +56,12 @@ export function optionsFor<T extends { id: string; appliesTo: AppliesTo }>(
   selected: readonly string[] = [],
 ): T[] {
   return list.filter((item) => appliesTo(item, appTypeId) || selected.includes(item.id));
+}
+
+/**
+ * Every option in a catalogue, in catalogue order, whatever the app type. Use this to let people tick
+ * pages or data that aren't suggested for their app type (`optionsFor` hides those).
+ */
+export function allOptions<T>(list: readonly T[]): T[] {
+  return [...list];
 }

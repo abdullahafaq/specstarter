@@ -73,6 +73,8 @@ export interface PageOption {
   /** What the page is for. Also used as its "definition of done" check, so write it as an outcome. */
   purpose: string;
   access: PageAccess;
+  /** One short, observable check, written to follow "Done when:". Under about 20 words, plain English. */
+  doneWhen: string;
   appliesTo: AppliesTo;
 }
 
@@ -98,6 +100,9 @@ export interface StackParts {
   hosting: string;
 }
 
+/** The commands an agent runs to check its work. Defaults for the stack: the repo's real scripts win. */
+export type CommandName = "run" | "lint" | "typecheck" | "test" | "build";
+
 export interface StackOption {
   id: string;
   label: string;
@@ -111,6 +116,8 @@ export interface StackOption {
   hasBackend: boolean;
   /** True when there is a real database (not just files or browser storage). */
   hasDatabase: boolean;
+  /** Sensible default commands for this stack. Leave one out when the stack has no such step. */
+  commands: Partial<Record<CommandName, string>>;
   /** How per-user access must be enforced on this stack. Used in the non-negotiables. */
   accessControl: string;
 }

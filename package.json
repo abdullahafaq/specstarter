@@ -1,8 +1,8 @@
 {
   "name": "specstarter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Six clicks from a vague idea to a clean spec your AI can actually build.",
+  "description": "Turn a vague app idea into a build spec your AI coding tool can follow.",
   "keywords": [
     "spec",
     "prompt",
@@ -10,7 +10,9 @@
     "beginners",
     "ai-coding",
     "claude-code",
-    "cursor",
+    "grok-build",
+    "codex",
+    "agents-md",
     "lovable",
     "bolt"
   ],

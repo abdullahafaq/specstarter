@@ -1,5 +1,5 @@
 name: Suggest an app type
-description: A kind of project that deserves its own card on step 1, with sensible suggested pages, data and "don't build" items.
+description: A kind of project that deserves its own card on step 1, with sensible suggested pages, data and "not now" items.
 title: "app type: "
 labels: [app type]
 body:

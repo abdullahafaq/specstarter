@@ -10,6 +10,7 @@ import {
   type AccountModeId,
   type AppType,
   AUDIENCES,
+  CUSTOM_STACK_ID,
   ENTITIES,
   type EntityOption,
   getAppType,
@@ -23,10 +24,23 @@ import {
   type Platform,
   type StackOption,
 } from "./data";
-import { cleanCustomList, cleanText, LIMITS, type SpecState } from "./state";
+import {
+  CUSTOM_STACK_PARTS,
+  type CustomAccess,
+  type CustomEntity,
+  type CustomNote,
+  type CustomPage,
+  cleanCustomEntities,
+  cleanCustomNotes,
+  cleanCustomPages,
+  cleanCustomStack,
+  cleanText,
+  LIMITS,
+  type SpecState,
+} from "./state";
 
 /** The AI tool the prompt is written for. Each gets small wording changes; the substance stays the same. */
-export type Target = "generic" | "claude-code" | "cursor" | "lovable" | "bolt";
+export type Target = "generic" | "claude-code" | "codex" | "cursor" | "lovable" | "bolt";
 
 export interface TargetOption {
   id: Target;
@@ -34,18 +48,30 @@ export interface TargetOption {
   description: string;
 }
 
-/** For the target selector in the UI, in display order. */
+/**
+ * For the target selector in the UI, in display order. The id "cursor" is now labelled Grok Build: it stays
+ * "cursor" so saved state and share links keep working.
+ */
 export const TARGETS: readonly TargetOption[] = [
-  { id: "generic", label: "Any AI", description: "Neutral wording that works in any chat or coding tool." },
+  {
+    id: "generic",
+    label: "Any AI",
+    description: "Neutral wording for any chat or coding tool. Saves the spec as SPEC.md in the repo.",
+  },
   {
     id: "claude-code",
     label: "Claude Code",
-    description: "Asks for a written plan in PLAN.md first, plus a SPEC.md and CLAUDE.md in the repo.",
+    description: "Saves the spec as SPEC.md with a short CLAUDE.md, then works one task per session.",
+  },
+  {
+    id: "codex",
+    label: "Codex",
+    description: "Saves the spec as SPEC.md with a short AGENTS.md that points to it, and plans before code.",
   },
   {
     id: "cursor",
-    label: "Cursor",
-    description: "Asks Cursor to save the spec as a project rule so every chat can see it.",
+    label: "Grok Build",
+    description: "Saves the spec as SPEC.md with a short AGENTS.md or rule file that points to it.",
   },
   {
     id: "lovable",
@@ -66,7 +92,7 @@ export interface GenerateOptions {
 
 /** The closing tip line. Exported so the UI and tests can refer to it. */
 export const TIP_LINE =
-  "Tip: run `npx vibepatrol` in the project before you ship, to catch leaked keys and missing access rules. For a full project kickoff (PRD, architecture, threat model), see groundwork: https://github.com/abdullahafaq/groundwork";
+  "Tip: run `npx vibepatrol` before you ship, to catch leaked keys and missing access rules. For a full project kickoff (PRD, architecture, threat model), see groundwork: https://github.com/abdullahafaq/groundwork";
 
 // ---------------------------------------------------------------------------------------------------
 // Resolving the state into something easy to render
@@ -74,7 +100,7 @@ export const TIP_LINE =
 
 interface Context {
   target: Target;
-  /** Lovable and Bolt get the shorter, UI-first wording. */
+  /** Lovable and Bolt get the shorter, UI-first wording and no build plan. */
   uiFirst: boolean;
   name: string;
   idea: string;
@@ -84,13 +110,15 @@ interface Context {
   hasAccounts: boolean;
   audiences: Option[];
   pages: PageOption[];
-  customPages: string[];
+  customPages: CustomPage[];
+  suggestPages: boolean;
   entities: EntityOption[];
-  customEntities: string[];
+  customEntities: CustomEntity[];
+  suggestData: boolean;
   stack: StackOption;
   pickForMe: boolean;
   notBuild: Option[];
-  customNotBuild: string[];
+  customNotBuild: CustomNote[];
 }
 
 /** Keeps catalogue order (so output doesn't depend on click order) and drops unknown ids. */
@@ -99,12 +127,25 @@ function pick<T extends { id: string }>(catalogue: readonly T[], selected: reado
   return catalogue.filter((item) => wanted.has(item.id));
 }
 
+/** What a custom stack part says when the user left it empty. */
+const CUSTOM_PART_FALLBACK = "Your choice: suggest one and ask me";
+
+/** The chosen stack. For "Choose my own", the user's five parts replace the placeholders. */
+function resolveStack(state: SpecState): StackOption {
+  const stack = getStack(state.stack) ?? (getStack(PICK_FOR_ME_ID) as StackOption);
+  if (stack.id !== CUSTOM_STACK_ID) return stack;
+  const custom = cleanCustomStack(state.customStack);
+  const parts = { ...stack.parts };
+  for (const part of CUSTOM_STACK_PARTS) parts[part] = custom[part] || CUSTOM_PART_FALLBACK;
+  return { ...stack, parts };
+}
+
 function resolve(state: SpecState, target: Target): Context {
   const appType = getAppType(state.appType);
   const accountMode = (ACCOUNT_MODES.find((mode) => mode.id === state.accountMode)?.id ??
     appType?.accountMode ??
     "single") as AccountModeId;
-  const stack = getStack(state.stack) ?? (getStack(PICK_FOR_ME_ID) as StackOption);
+  const stack = resolveStack(state);
   return {
     target,
     uiFirst: target === "lovable" || target === "bolt",
@@ -116,13 +157,15 @@ function resolve(state: SpecState, target: Target): Context {
     hasAccounts: accountMode !== "none",
     audiences: pick(AUDIENCES, state.audience ?? []),
     pages: pick(PAGES, state.pages ?? []),
-    customPages: cleanCustomList(state.customPages),
+    customPages: cleanCustomPages(state.customPages, accountMode),
+    suggestPages: state.suggestPages === true,
     entities: pick(ENTITIES, state.entities ?? []),
-    customEntities: cleanCustomList(state.customEntities),
+    customEntities: cleanCustomEntities(state.customEntities),
+    suggestData: state.suggestData === true,
     stack,
     pickForMe: stack.id === PICK_FOR_ME_ID,
     notBuild: pick(NOT_BUILD, state.notBuild ?? []),
-    customNotBuild: cleanCustomList(state.customNotBuild),
+    customNotBuild: cleanCustomNotes(state.customNotBuild),
   };
 }
 
@@ -173,6 +216,17 @@ function whoCanSee(access: PageAccess, mode: AccountModeId): string {
   return "Everyone";
 }
 
+function customAccess(access: CustomAccess): PageAccess {
+  return access === "everyone" ? "public" : access;
+}
+
+const CUSTOM_PAGE_FALLBACK = "Propose what goes here and ask me.";
+
+/** Removes closing punctuation so a sentence can be continued after a comma. */
+function stripEnd(text: string): string {
+  return text.replace(/[.!?\s]+$/, "");
+}
+
 /** Plain words for the stack's hosting, for "deployed to ...". */
 function deployTarget(ctx: Context): string {
   return ctx.pickForMe ? "the host you chose" : ctx.stack.parts.hosting;
@@ -205,10 +259,7 @@ function openingLine(ctx: Context): string {
   if (ctx.uiFirst) {
     return `You're helping me build ${what}. Read the whole spec first. Build the screens with placeholder data, then make them work one ${pageWord(ctx).one} at a time. If something is unclear, ask me instead of guessing.`;
   }
-  const base = `You're helping me build ${what}. Read the whole spec before you write any code. If something is unclear or contradicts itself, ask me instead of guessing.`;
-  if (ctx.target === "claude-code")
-    return `${base} Plan before you build: the first steps are in How to work.`;
-  return base;
+  return `You're helping me build ${what}. Read the whole spec before you write any code. If something is unclear or contradicts itself, ask me instead of guessing.`;
 }
 
 function productSection(ctx: Context): string {
@@ -235,24 +286,23 @@ function productSection(ctx: Context): string {
 function pagesSection(ctx: Context): string | null {
   if (!hasPages(ctx)) return null;
   const words = pageWord(ctx);
-  const rows = ctx.pages.map((page) => [
-    escapeCell(page.label),
-    escapeCell(page.purpose),
-    whoCanSee(page.access, ctx.accountMode),
-  ]);
+  // With a build plan each purpose is stated once, as that task's text, so the table only says who can see it.
+  const withPurpose = !hasBuildPlan(ctx);
+  const rows = ctx.pages.map((page) => {
+    const cells = [escapeCell(page.label)];
+    if (withPurpose) cells.push(escapeCell(page.purpose));
+    cells.push(whoCanSee(page.access, ctx.accountMode));
+    return cells;
+  });
   for (const custom of ctx.customPages) {
-    rows.push([
-      escapeCell(custom),
-      "My own addition: propose what goes here in your plan.",
-      ctx.hasAccounts ? "Ask me" : "Everyone",
-    ]);
+    const cells = [escapeCell(custom.name)];
+    if (withPurpose) cells.push(escapeCell(custom.does || CUSTOM_PAGE_FALLBACK));
+    cells.push(whoCanSee(customAccess(custom.access), ctx.accountMode));
+    rows.push(cells);
   }
   const intro = `Build these ${words.many} and no others. If you think one is missing, ask me first.`;
-  return section(
-    words.title,
-    intro,
-    table([words.title.replace(/s$/, ""), "Purpose", "Who can see it"], rows),
-  );
+  const head = [words.title.replace(/s$/, ""), ...(withPurpose ? ["Purpose"] : []), "Who can see it"];
+  return section(words.title, intro, table(head, rows));
 }
 
 /** Relationship lines for one entity, limited to entities that are also selected. */
@@ -278,14 +328,8 @@ function relations(entity: EntityOption, ctx: Context): string[] {
 
 function dataSection(ctx: Context): string | null {
   if (!hasData(ctx)) return null;
-  const intro = [
-    "Every table also gets `id`, `created_at` and `updated_at`. Treat these fields as a starting point: suggest changes in your plan, but don't add tables or fields I haven't agreed to.",
-  ];
-  if (ctx.hasAccounts && ctx.entities.some((entity) => entity.ownedByUser)) {
-    intro.push(
-      "Where something belongs to a user, only that user can read or change it unless a page above is public.",
-    );
-  }
+  const intro =
+    "Every table also gets `id`, `created_at` and `updated_at`. Treat these fields as a starting point: suggest changes, but don't add tables or fields I haven't agreed to.";
 
   const blocks = ctx.entities.map((entity) => {
     const details: string[] = [];
@@ -297,9 +341,10 @@ function dataSection(ctx: Context): string | null {
     return `- **${entity.label}**\n${details.map((detail) => `  - ${detail}`).join("\n")}`;
   });
   for (const custom of ctx.customEntities) {
-    blocks.push(`- **${custom}**\n  - Fields: propose a minimal set in your plan.`);
+    const fields = custom.fields ? stripEnd(custom.fields) : "propose a minimal set and ask me";
+    blocks.push(`- **${custom.name}**\n  - Fields: ${fields}`);
   }
-  return section("Data model", intro.join(" "), blocks.join("\n"));
+  return section("Data model", intro, blocks.join("\n"));
 }
 
 function stackSection(ctx: Context): string {
@@ -334,7 +379,7 @@ function stackSection(ctx: Context): string {
   ].map(([part, choice]) => [part as string, escapeCell(choice as string)]);
   return section(
     "Stack",
-    `Use exactly this stack (${ctx.stack.label}). Don't add other frameworks, libraries or services without asking me first.`,
+    `Use exactly this stack${ctx.stack.id === CUSTOM_STACK_ID ? " (my own choices)" : ` (${ctx.stack.label})`}. Don't add other frameworks, libraries or services without asking me first.`,
     table(["Part", "Choice"], rows),
     toolNote,
   );
@@ -344,7 +389,9 @@ function outOfScopeSection(ctx: Context): string | null {
   if (!hasOutOfScope(ctx)) return null;
   const items = [
     ...ctx.notBuild.map((item) => `**${item.label}**: ${item.description}`),
-    ...ctx.customNotBuild.map((item) => asSentence(item)),
+    ...ctx.customNotBuild.map((item) =>
+      item.note ? `**${item.name}**: ${asSentence(item.note)}` : asSentence(item.name),
+    ),
   ];
   return section(
     "Out of scope for v1",
@@ -353,41 +400,59 @@ function outOfScopeSection(ctx: Context): string | null {
   );
 }
 
-/** What the first, thinnest end-to-end version should prove. */
-function skeleton(ctx: Context): string {
-  const data = hasData(ctx);
-  let proves: string;
-  if (ctx.platform === "api")
-    proves = "one real endpoint that reads from the database, plus the health check";
-  else if (ctx.hasAccounts && data) proves = "sign up, sign in, save one record and read it back";
-  else if (data) proves = "save one record and read it back";
-  else proves = `one real ${pageWord(ctx).one} with real content`;
-
-  let where: string;
-  if (ctx.platform === "mobile") where = "running on a real phone";
-  else if (ctx.platform === "extension") where = "loaded as an unpacked extension in the browser";
-  else where = `deployed to ${deployTarget(ctx)}. Show me the live URL before adding features`;
-
-  return `Build a walking skeleton first: the thinnest version that works end to end (${proves}), ${where}.`;
+/** True for the coding-agent targets, which get a build plan and one-task-per-session wording. */
+function hasBuildPlan(ctx: Context): boolean {
+  return !ctx.uiFirst;
 }
 
 function testFocus(ctx: Context): string {
   return ctx.appType?.testFocus ?? "data rules, permissions and any calculations";
 }
 
+/** The short file that points an agent at SPEC.md, by target. */
+function pointerFile(ctx: Context): string {
+  return ctx.target === "claude-code" ? "CLAUDE.md" : "AGENTS.md";
+}
+
+/** The first, thinnest end-to-end version: what to build, where it runs and what I should be able to do. */
+function skeletonTask(ctx: Context): { build: string; done: string } {
+  const data = hasData(ctx);
+  let proves: string;
+  if (ctx.platform === "api")
+    proves = "call one real endpoint that reads from the database and see the health check return 200";
+  else if (ctx.hasAccounts && data) proves = "sign up, sign in, save one record and read it back";
+  else if (data) proves = "save one record and read it back";
+  else proves = `see one real ${pageWord(ctx).one} with real content`;
+
+  if (ctx.platform === "mobile")
+    return { build: "run it on a real phone", done: `I can ${proves} on the phone` };
+  if (ctx.platform === "extension")
+    return { build: "load it as an unpacked extension", done: `I can ${proves} in the browser` };
+  return { build: `deploy it to ${deployTarget(ctx)}`, done: `I can ${proves} at the live URL` };
+}
+
+/** The "also suggest what I missed" sentence, or null when neither switch is on. */
+function suggestLine(ctx: Context): string | null {
+  const words = pageWord(ctx);
+  let what: string;
+  if (ctx.suggestPages && ctx.suggestData) what = `up to 3 ${words.many} and up to 3 data types`;
+  else if (ctx.suggestPages) what = `up to 3 ${words.many}`;
+  else if (ctx.suggestData) what = "up to 3 data types";
+  else return null;
+  return `Also suggest ${what} I may have missed, one line each with why. Don't add them until I agree.`;
+}
+
 function howToWorkSection(ctx: Context): string {
   const words = pageWord(ctx);
-  const order = hasPages(ctx)
-    ? `Then build one ${words.one} at a time, in the order of the ${words.title} table. After each one, tell me how to check it works, then stop and wait.`
-    : "Then build one feature at a time. After each one, tell me how to check it works, then stop and wait.";
-  const stuck =
-    "If the same error comes back twice, stop. Explain what you tried and ask me before trying a third fix.";
+  const suggest = suggestLine(ctx);
+  const withSuggest = (step: string) => (suggest ? `${step} ${suggest}` : step);
+  const stuck = "If the same error comes back twice, stop and explain what you tried.";
 
   if (ctx.uiFirst) {
     return section(
       "How to work",
       numbered([
-        "If anything important is unclear, ask me up to 3 questions before you start.",
+        withSuggest("If anything important is unclear, ask me up to 3 questions before you start."),
         hasPages(ctx)
           ? `Build the layout and navigation for every ${words.one} first, with realistic placeholder data, so I can click through it.`
           : "Build the main layout first, with realistic placeholder data, so I can click through it.",
@@ -400,40 +465,96 @@ function howToWorkSection(ctx: Context): string {
     );
   }
 
-  const steps: string[] = [];
-  if (ctx.target === "cursor") {
-    steps.push(
-      "Save this whole spec as `.cursor/rules/spec.mdc` with `alwaysApply: true` in its front matter, so it's included in every chat. (Saving it as AGENTS.md in the repo root also works.)",
-    );
-  }
-  if (ctx.target === "claude-code") {
-    steps.push(
-      "Save this spec as SPEC.md in the repo root, and create a short CLAUDE.md that points to SPEC.md and lists the commands to run, test and lint the project.",
-    );
-  }
-  steps.push(
-    "Ask me up to 5 clarifying questions before you start. Only ask about things that would change what you build, then wait for my answers.",
+  return section(
+    "How to work",
+    numbered([
+      withSuggest(
+        "Before T1, ask me up to 5 clarifying questions. Only ask about things that change what gets built, then wait for my answers.",
+      ),
+      "Before each task, list the files you'll touch and wait for my OK. Use plan mode if your tool has it.",
+      "Make the smallest change that finishes the task. Run lint, typecheck, tests and the app.",
+      "Summarise the diff and stop, so I can review and commit.",
+      "Keep TODO.md up to date: done, next and open questions. I start a fresh session for each task, so SPEC.md and TODO.md must hold everything you need.",
+      stuck,
+    ]),
   );
-  steps.push(
-    ctx.target === "claude-code"
-      ? "Write your plan (file and folder structure, data model, build order) to PLAN.md, then wait for my OK. If you're in plan mode, show me the plan first and write PLAN.md once I approve it."
-      : "Propose a file and folder structure and a short build plan, then wait for my OK.",
-  );
-  steps.push(skeleton(ctx));
-  steps.push(order);
-  steps.push(
-    "Keep a TODO.md in the repo root: what's done, what's next and any open questions. Update it after every step.",
-  );
-  steps.push("Make small commits, one change each, with clear messages.");
-  steps.push(
-    "Write a README.md that explains how to install, set up environment variables, run it locally, run the tests and deploy.",
-  );
-  steps.push(`Write tests for the core logic: ${testFocus(ctx)}. Don't chase 100% coverage.`);
-  steps.push(stuck);
-  return section("How to work", numbered(steps));
 }
 
-/** Security and quality basics. Each rule only appears when it applies to this app and stack. */
+function buildPlanSection(ctx: Context): string | null {
+  if (!hasBuildPlan(ctx)) return null;
+  const file = pointerFile(ctx);
+  const tasks: string[] = [];
+  const add = (name: string, body: string, done: string) => {
+    tasks.push(`- **T${tasks.length + 1}: ${name}.** ${body ? `${body} ` : ""}Done when: ${done}`);
+  };
+
+  const pointer =
+    ctx.target === "cursor"
+      ? "a short AGENTS.md that points to both (or `.cursor/rules/spec.mdc` with `alwaysApply: true`)"
+      : `a short ${file} that points to both`;
+  add(
+    "Project setup",
+    `Create the repo with this spec saved as SPEC.md, so every new session starts from it, a TODO.md and ${pointer} and lists the commands. Get run, lint, typecheck, test and build working. Add \`.env.example\` and \`.gitignore\`.`,
+    "all five commands run on the empty project.",
+  );
+
+  const skeleton = skeletonTask(ctx);
+  add(
+    "Walking skeleton",
+    `Build the thinnest version that works end to end, then ${skeleton.build}.`,
+    `${skeleton.done}.`,
+  );
+
+  for (const page of ctx.pages) {
+    add(page.label, page.purpose, `${page.doneWhen}.`);
+  }
+  for (const custom of ctx.customPages) {
+    add(
+      custom.name,
+      custom.does ? asSentence(custom.does) : CUSTOM_PAGE_FALLBACK,
+      custom.does
+        ? `${stripEnd(custom.does)}, checked by clicking through it.`
+        : "it works the way we agreed in your questions.",
+    );
+  }
+  if (!hasPages(ctx)) {
+    add(
+      "Core features",
+      "List the features as separate tasks in TODO.md.",
+      "I've approved the list. Then build them one task at a time.",
+    );
+  }
+
+  add(
+    "Security pass",
+    ctx.hasAccounts && hasData(ctx)
+      ? "Test the access rules, then scan the project with `npx vibepatrol`."
+      : "Scan the project with `npx vibepatrol`.",
+    ctx.hasAccounts && hasData(ctx)
+      ? "user A cannot read or change user B's data, and `npx vibepatrol` shows no high findings."
+      : "`npx vibepatrol` shows no high findings.",
+  );
+  add(
+    "Deploy",
+    "Finish README.md: install, environment variables, run, test and deploy.",
+    "someone who has never seen the project can follow the README and run it.",
+  );
+
+  return section(
+    "Build plan",
+    [
+      "Do one task at a time. I'll say which one. Stop when its Done when is true.",
+      ctx.platform !== "api" && hasData(ctx)
+        ? "A page that loads data also needs its loading, empty and error states working."
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" "),
+    tasks.join("\n"),
+  );
+}
+
+/** Security and quality basics, most important first. Each rule only appears when it applies to this app and stack. */
 function nonNegotiables(ctx: Context): string[] {
   const rules: string[] = [];
   const data = hasData(ctx);
@@ -441,9 +562,10 @@ function nonNegotiables(ctx: Context): string[] {
   const serverSide = ctx.stack.hasBackend;
 
   rules.push(
-    "Never put secrets (API keys, database passwords, service keys) in frontend code or commit them. Read them from environment variables in a `.env` file that is listed in `.gitignore`, and commit a `.env.example` with placeholder values.",
+    "Never put secrets (API keys, database passwords, service keys) in frontend code or commit them. Read them from environment variables, keep `.env` in `.gitignore` and list every variable in `.env.example`.",
   );
   if (ctx.hasAccounts && data) rules.push(ctx.stack.accessControl);
+  rules.push(...(ctx.appType?.extraRules ?? []));
   rules.push(
     serverSide
       ? "Validate every input on the server (type, length and format), even when the form already checks it."
@@ -461,11 +583,12 @@ function nonNegotiables(ctx: Context): string[] {
       "Check file type and size on the server, and keep uploaded files private unless a page above is public.",
     );
   }
-  rules.push(...(ctx.appType?.extraRules ?? []));
-  if (ui) rules.push(`Every ${pageWord(ctx).one} that loads data handles loading, empty and error states.`);
+  // With a build plan, loading, empty and error states are checked in each page's Done when.
+  if (ui && !hasBuildPlan(ctx))
+    rules.push(`Every ${pageWord(ctx).one} that loads data handles loading, empty and error states.`);
   if (ctx.platform === "web" || ctx.platform === "extension") {
     rules.push(
-      "Forms are accessible: every input has a visible label, everything works with the keyboard, focus is visible, and errors are written in text, not shown only with colour.",
+      "Forms are accessible: visible labels, full keyboard use, visible focus, and errors in text, not only colour.",
     );
   }
   if (ctx.platform === "mobile") {
@@ -489,31 +612,41 @@ function nonNegotiablesSection(ctx: Context): string {
   );
 }
 
+/** What "finished" means for the platform. */
+function platformDone(ctx: Context): string {
+  if (ctx.platform === "mobile") return "It runs on a real iPhone or Android phone.";
+  if (ctx.platform === "extension") return "A packaged build installs and works in a fresh browser profile.";
+  if (ctx.platform === "api") return "It's deployed, and the health check returns 200 at the public URL.";
+  return "It's deployed and works at a public URL.";
+}
+
 function doneItems(ctx: Context): string[] {
   const items: string[] = [];
-  for (const page of ctx.pages) items.push(`**${page.label}**: ${page.purpose}`);
-  for (const custom of ctx.customPages) items.push(`**${custom}** works as we agreed in the plan.`);
-
-  const words = pageWord(ctx);
-  if (ctx.platform === "web") {
-    items.push(`Every ${words.one} works on a phone and a desktop, with loading, empty and error states.`);
-  } else if (ctx.platform === "mobile") {
-    items.push(`Every ${words.one} works on small and large phones, with loading, empty and error states.`);
-  } else if (ctx.platform === "extension") {
-    items.push(`Every ${words.one} handles loading, empty and error states.`);
+  if (hasBuildPlan(ctx)) {
+    // The pages, states, access test and README are checked task by task in the Build plan.
+    items.push("Every task in the Build plan is done.");
+    items.push(`Lint, typecheck and tests pass, and the tests cover ${testFocus(ctx)}.`);
+    items.push(platformDone(ctx));
+  } else {
+    for (const page of ctx.pages) items.push(`**${page.label}**: ${page.purpose}`);
+    for (const custom of ctx.customPages)
+      items.push(
+        custom.does
+          ? `**${custom.name}**: ${asSentence(custom.does)}`
+          : `**${custom.name}** works as we agreed.`,
+      );
+    const words = pageWord(ctx);
+    if (ctx.platform !== "api")
+      items.push(
+        `Every ${words.one} works${ctx.platform === "web" ? " on a phone and a desktop" : ""}, with loading, empty and error states.`,
+      );
+    if (ctx.hasAccounts && hasData(ctx)) {
+      items.push("A test proves that one user can't read or change another user's data.");
+    }
+    items.push("No secrets are in the repo or the frontend code.");
+    items.push(`Tests cover ${testFocus(ctx)} and pass.`);
+    items.push(platformDone(ctx));
   }
-  if (ctx.hasAccounts && hasData(ctx)) {
-    items.push("A test proves that one user can't read or change another user's data.");
-  }
-  items.push("No secrets are in the repo or the frontend code, and `.env.example` lists every variable.");
-  items.push("Tests for the core logic pass.");
-  items.push("Someone can clone the repo and run it by following the README.");
-  if (ctx.platform === "mobile") items.push("It runs on a real iPhone or Android phone.");
-  else if (ctx.platform === "extension")
-    items.push("A packaged build installs and works in a fresh browser profile.");
-  else if (ctx.platform === "api")
-    items.push("It's deployed, and the health check returns 200 at the public URL.");
-  else items.push("It's deployed and works at a public URL.");
   if (hasOutOfScope(ctx)) items.push("Nothing from Out of scope for v1 was built.");
   return items;
 }
@@ -557,58 +690,87 @@ export function generateSpec(
     stackSection(ctx),
     outOfScopeSection(ctx),
     howToWorkSection(ctx),
+    buildPlanSection(ctx),
     nonNegotiablesSection(ctx),
     definitionOfDoneSection(ctx),
     footer(options),
   ]);
 }
 
-function agentsWorkingRules(ctx: Context): string {
-  const words = pageWord(ctx);
+/** The commands table, or a note to fill it in when the stack isn't chosen. */
+function agentsCommands(ctx: Context): string {
+  const labels: [keyof StackOption["commands"], string][] = [
+    ["run", "Run"],
+    ["lint", "Lint"],
+    ["typecheck", "Typecheck"],
+    ["test", "Test"],
+    ["build", "Build"],
+  ];
+  const rows = labels.flatMap(([key, label]) => {
+    const command = ctx.stack.commands[key];
+    return command ? [[label, `\`${command}\``]] : [];
+  });
+  if (rows.length === 0)
+    return section(
+      "Commands",
+      "Not set yet. Once the stack is chosen, list the real run, lint, typecheck, test and build commands here.",
+    );
   return section(
-    "How to work in this repo",
-    bullets([
-      "Read this file before every task. If a request conflicts with it, say so before doing anything.",
-      "When something is unclear, ask instead of guessing.",
-      "Plan before you code: for anything bigger than a small fix, list the files you'll touch and wait for an OK.",
-      hasPages(ctx)
-        ? `Build in small steps: one ${words.one} or feature at a time, in the order of the ${words.title} table.`
-        : "Build in small steps: one feature at a time.",
-      "Keep TODO.md up to date: what's done, what's next and any open questions.",
-      "Make small commits, one change each, with clear messages.",
-      "Keep README.md accurate: install, environment variables, run, test and deploy.",
-      `Write or update tests for the core logic (${testFocus(ctx)}) with every change, and run them before saying a task is done.`,
-      "If the same error comes back twice, stop and explain what you tried instead of guessing again.",
-    ]),
+    "Commands",
+    ctx.stack.id === CUSTOM_STACK_ID
+      ? "Generic defaults, not tied to your tools. Update these to match your stack."
+      : "Defaults for this stack. Update these if they differ.",
+    table(["Task", "Command"], rows),
   );
 }
 
-function agentsStackSection(ctx: Context): string {
-  if (!ctx.pickForMe) return stackSection(ctx);
-  return section(
-    "Stack",
-    "Not chosen yet. Before writing any code, propose the most boring, well-documented stack that fits this file (frontend, backend, database, auth, hosting), justify it in 3 lines and wait for an OK. Then record the choice here.",
-  );
+function agentsStack(ctx: Context): string {
+  if (ctx.pickForMe)
+    return section(
+      "Stack",
+      "Not chosen yet. Propose the most boring, well-documented stack that fits SPEC.md, justify it in 3 lines and wait for an OK. Then record it here.",
+    );
+  const parts = ctx.stack.parts;
+  const auth = ctx.hasAccounts ? parts.auth : "none";
+  const line = `${ctx.stack.label}. Frontend: ${parts.frontend}. Backend: ${parts.backend}. Database: ${parts.database}. Auth: ${auth}. Hosting: ${parts.hosting}.`;
+  return section("Stack", `${line} Don't add other frameworks, libraries or services without asking.`);
 }
 
 /**
- * Builds the same spec shaped as an AGENTS.md file: standing instructions that coding agents read at the
- * start of every session, rather than a one-off prompt.
+ * Builds a short AGENTS.md: standing rules that coding agents read at the start of every session. It loads
+ * into every session and costs context, so pages, data and the build plan stay in SPEC.md. Under 60 lines.
  */
 export function generateAgentsMd(state: SpecState, options: GenerateOptions = {}): string {
   const ctx = resolve(state, "generic");
-  const intro = `Instructions for AI coding agents working on ${whatWeAreBuilding(ctx)}. This is the source of truth for what to build and how. Read it before every task, and keep it up to date when we agree on changes.`;
+  const scope = hasOutOfScope(ctx)
+    ? `Out of scope for v1: ${[
+        ...ctx.notBuild.map((item) => item.label.toLowerCase()),
+        ...ctx.customNotBuild.map((item) => item.name.replace(/[.!?]+$/, "")),
+      ].join(", ")}.`
+    : "Nothing outside SPEC.md.";
   return join([
     ctx.name ? `# AGENTS.md: ${ctx.name}` : "# AGENTS.md",
-    intro,
-    productSection(ctx),
-    pagesSection(ctx),
-    dataSection(ctx),
-    agentsStackSection(ctx),
-    outOfScopeSection(ctx),
-    agentsWorkingRules(ctx),
-    nonNegotiablesSection(ctx),
-    definitionOfDoneSection(ctx),
-    footer(options),
+    `Standing rules for AI coding agents working on ${whatWeAreBuilding(ctx)}. Detail lives in SPEC.md, not here.`,
+    section(
+      "Read first",
+      bullets(["SPEC.md: pages, data model and the build plan.", "TODO.md: done, next and open questions."]),
+    ),
+    agentsStack(ctx),
+    agentsCommands(ctx),
+    section(
+      "How to work",
+      bullets([
+        "Do one task at a time from the Build plan, and only the one I name.",
+        "Before editing, list the files you'll touch and wait for my OK (plan mode if your tool has it).",
+        "Make the smallest change that finishes the task, then run lint, typecheck and tests.",
+        "Summarise the diff and stop so I can review and commit. Update TODO.md.",
+        "If the same error comes back twice, stop and explain what you tried.",
+      ]),
+    ),
+    section("Rules", bullets(nonNegotiables(ctx).slice(0, 5))),
+    section("Scope", `Build only the current task. ${scope}`),
+    section("Done when", "Lint, typecheck and tests pass, the app runs and TODO.md is updated."),
+    section("When unsure", "Ask a short question instead of guessing."),
+    options.includeTip === true ? footer(options) : null,
   ]);
 }

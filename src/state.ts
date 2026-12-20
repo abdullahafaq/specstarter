@@ -8,6 +8,7 @@ import {
   ACCOUNT_MODES,
   APP_TYPES,
   AUDIENCES,
+  CUSTOM_STACK_ID,
   ENTITIES,
   getAppType,
   NOT_BUILD,
@@ -16,31 +17,77 @@ import {
   STACKS,
 } from "./data";
 
+export { CUSTOM_STACK_ID };
+
+/** Who can open a page the user added themselves. */
+export type CustomAccess = "everyone" | "signed-in" | "admin";
+export const CUSTOM_ACCESS: readonly CustomAccess[] = ["everyone", "signed-in", "admin"];
+
+/** A page the user added: a name, what it does and who can see it. */
+export interface CustomPage {
+  name: string;
+  does: string;
+  access: CustomAccess;
+}
+
+/** A data type the user added. `fields` is free text, for example "title, due date, done". */
+export interface CustomEntity {
+  name: string;
+  fields: string;
+}
+
+/** A "Not now" item the user added, with an optional note on why. */
+export interface CustomNote {
+  name: string;
+  note: string;
+}
+
+/** The user's own tool for each part of the stack. Used when `stack` is `CUSTOM_STACK_ID`. */
+export interface CustomStack {
+  frontend: string;
+  backend: string;
+  database: string;
+  auth: string;
+  hosting: string;
+}
+
+export type CustomStackPart = keyof CustomStack;
+export const CUSTOM_STACK_PARTS: readonly CustomStackPart[] = [
+  "frontend",
+  "backend",
+  "database",
+  "auth",
+  "hosting",
+];
+
 export interface SpecState {
   /** Step 1: an id from APP_TYPES, or null before one is picked. */
   appType: string | null;
   /** Step 1: an optional one-sentence description of the idea. */
   idea: string;
+  /** Optional name, editable at the end. */
+  projectName: string;
   /** Step 2: ids from AUDIENCES. */
   audience: string[];
   /** Step 2: an id from ACCOUNT_MODES. */
   accountMode: string;
-  /** Step 3: ids from PAGES, plus free-text pages the user added. */
+  /** Step 3: ids from PAGES, pages the user added, and whether the AI should suggest missing ones. */
   pages: string[];
-  customPages: string[];
-  /** Step 4: ids from ENTITIES, plus free-text entities the user added. */
+  customPages: CustomPage[];
+  suggestPages: boolean;
+  /** Step 4: ids from ENTITIES, data the user added, and whether the AI should suggest missing ones. */
   entities: string[];
-  customEntities: string[];
-  /** Step 5: an id from STACKS. */
+  customEntities: CustomEntity[];
+  suggestData: boolean;
+  /** Step 5: an id from STACKS. When it is `CUSTOM_STACK_ID`, `customStack` holds the user's tools. */
   stack: string;
-  /** Step 6: ids from NOT_BUILD, plus free-text items the user added. */
+  customStack: CustomStack;
+  /** Step 6: ids from NOT_BUILD, plus items the user added (with an optional note). */
   notBuild: string[];
-  customNotBuild: string[];
-  /** Optional name, editable at the end. */
-  projectName: string;
+  customNotBuild: CustomNote[];
 }
 
-/** localStorage key. Bump the version if the saved format ever changes incompatibly. */
+/** localStorage key. Kept across format versions: `decodeState` still reads the old (v1) saved strings. */
 export const STORAGE_KEY = "specstarter:v1";
 
 /** Limits applied to anything typed by the user (and to anything read from a share link). */
@@ -48,12 +95,15 @@ export const LIMITS = {
   idea: 500,
   projectName: 80,
   customItem: 100,
+  /** Longest "what it does", "fields", "note" or custom stack part. */
+  customDetail: 200,
   customItems: 20,
   /** Longest encoded string `decodeState` will even look at. */
-  encoded: 16_000,
+  encoded: 64_000,
 } as const;
 
-const FORMAT_VERSION = 1;
+/** Share format. 2 added item details, suggest flags and a custom stack. Version 1 links still decode. */
+const FORMAT_VERSION = 2;
 
 export function defaultState(): SpecState {
   return {
@@ -63,13 +113,20 @@ export function defaultState(): SpecState {
     accountMode: "single",
     pages: [],
     customPages: [],
+    suggestPages: false,
     entities: [],
     customEntities: [],
+    suggestData: false,
     stack: PICK_FOR_ME_ID,
+    customStack: emptyCustomStack(),
     notBuild: [],
     customNotBuild: [],
     projectName: "",
   };
+}
+
+export function emptyCustomStack(): CustomStack {
+  return { frontend: "", backend: "", database: "", auth: "", hosting: "" };
 }
 
 /**
@@ -124,25 +181,87 @@ function knownIds(value: unknown, known: ReadonlySet<string>): string[] {
   return out;
 }
 
-/** Cleans free-text items: trimmed, non-empty, capped, and without case-insensitive duplicates. */
-export function cleanCustomList(value: unknown): string[] {
+/** Reads the name out of a custom item, which is a plain string in old saved state and an object now. */
+function itemName(item: unknown): string {
+  if (typeof item === "string") return cleanText(item, LIMITS.customItem);
+  if (typeof item === "object" && item !== null && !Array.isArray(item)) {
+    return cleanText((item as Record<string, unknown>).name, LIMITS.customItem);
+  }
+  return "";
+}
+
+function detail(item: unknown, key: string): string {
+  if (typeof item !== "object" || item === null || Array.isArray(item)) return "";
+  return cleanText((item as Record<string, unknown>)[key], LIMITS.customDetail);
+}
+
+/** Cleans a list of custom items: non-empty names, capped in number, no case-insensitive duplicate names. */
+function cleanItems<T extends { name: string }>(
+  value: unknown,
+  build: (item: unknown, name: string) => T,
+): T[] {
   if (!Array.isArray(value)) return [];
-  const out: string[] = [];
+  const out: T[] = [];
   const seen = new Set<string>();
   for (const item of value) {
-    const text = cleanText(item, LIMITS.customItem);
-    const key = text.toLowerCase();
-    if (!text || seen.has(key)) continue;
+    const name = itemName(item);
+    const key = name.toLowerCase();
+    if (!name || seen.has(key)) continue;
     seen.add(key);
-    out.push(text);
+    out.push(build(item, name));
     if (out.length >= LIMITS.customItems) break;
   }
   return out;
 }
 
+/** Cleans free-text names: trimmed, non-empty, capped, and without case-insensitive duplicates. */
+export function cleanCustomList(value: unknown): string[] {
+  return cleanItems(value, (_item, name) => ({ name })).map((item) => item.name);
+}
+
+/** The access a custom page gets when it was saved before access existed (a plain string). */
+export function defaultCustomAccess(accountMode: string): CustomAccess {
+  return accountMode === "none" ? "everyone" : "signed-in";
+}
+
+function cleanAccess(value: unknown, fallback: CustomAccess): CustomAccess {
+  return typeof value === "string" && (CUSTOM_ACCESS as readonly string[]).includes(value)
+    ? (value as CustomAccess)
+    : fallback;
+}
+
+export function cleanCustomPages(value: unknown, accountMode: string = "single"): CustomPage[] {
+  const fallback = defaultCustomAccess(accountMode);
+  return cleanItems(value, (item, name) => ({
+    name,
+    does: detail(item, "does"),
+    access: cleanAccess(
+      typeof item === "object" && item !== null ? (item as CustomPage).access : null,
+      fallback,
+    ),
+  }));
+}
+
+export function cleanCustomEntities(value: unknown): CustomEntity[] {
+  return cleanItems(value, (item, name) => ({ name, fields: detail(item, "fields") }));
+}
+
+export function cleanCustomNotes(value: unknown): CustomNote[] {
+  return cleanItems(value, (item, name) => ({ name, note: detail(item, "note") }));
+}
+
+export function cleanCustomStack(value: unknown): CustomStack {
+  const out = emptyCustomStack();
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return out;
+  for (const part of CUSTOM_STACK_PARTS) out[part] = detail(value, part);
+  return out;
+}
+
+const asBool = (value: unknown): boolean => value === true || value === 1;
+
 /**
  * Turns anything into a valid SpecState: unknown ids are dropped, missing fields get defaults, text is
- * cleaned. Never throws.
+ * cleaned. Never throws. Old shapes (custom items as plain strings) are converted.
  */
 export function sanitizeState(input: Partial<Record<keyof SpecState, unknown>>): SpecState {
   const base = defaultState();
@@ -159,14 +278,77 @@ export function sanitizeState(input: Partial<Record<keyof SpecState, unknown>>):
     audience: knownIds(input.audience, KNOWN.audience),
     accountMode,
     pages: knownIds(input.pages, KNOWN.pages),
-    customPages: cleanCustomList(input.customPages),
+    customPages: cleanCustomPages(input.customPages, accountMode),
+    suggestPages: asBool(input.suggestPages),
     entities: knownIds(input.entities, KNOWN.entities),
-    customEntities: cleanCustomList(input.customEntities),
+    customEntities: cleanCustomEntities(input.customEntities),
+    suggestData: asBool(input.suggestData),
     stack,
+    customStack: cleanCustomStack(input.customStack),
     notBuild: knownIds(input.notBuild, KNOWN.notBuild),
-    customNotBuild: cleanCustomList(input.customNotBuild),
+    customNotBuild: cleanCustomNotes(input.customNotBuild),
     projectName: cleanText(input.projectName, LIMITS.projectName),
   };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Editing helpers (pure: they return a new state and never change the one passed in)
+// ---------------------------------------------------------------------------------------------------
+
+function withItem<T extends { name: string }>(list: readonly T[], item: T): T[] | null {
+  const name = cleanText(item.name, LIMITS.customItem);
+  if (!name || list.length >= LIMITS.customItems) return null;
+  if (list.some((existing) => existing.name.toLowerCase() === name.toLowerCase())) return null;
+  return [...list, { ...item, name }];
+}
+
+const without = <T>(list: readonly T[], index: number): T[] => list.filter((_, i) => i !== index);
+
+/** Adds a custom page. Returns the state unchanged for an empty or duplicate name, or when the list is full. */
+export function addCustomPage(state: SpecState, page: Partial<CustomPage> & { name: string }): SpecState {
+  const next = withItem(state.customPages, {
+    name: page.name,
+    does: cleanText(page.does, LIMITS.customDetail),
+    access: cleanAccess(page.access, defaultCustomAccess(state.accountMode)),
+  });
+  return next ? { ...state, customPages: next } : state;
+}
+
+export function removeCustomPage(state: SpecState, index: number): SpecState {
+  return { ...state, customPages: without(state.customPages, index) };
+}
+
+export function addCustomEntity(
+  state: SpecState,
+  entity: Partial<CustomEntity> & { name: string },
+): SpecState {
+  const next = withItem(state.customEntities, {
+    name: entity.name,
+    fields: cleanText(entity.fields, LIMITS.customDetail),
+  });
+  return next ? { ...state, customEntities: next } : state;
+}
+
+export function removeCustomEntity(state: SpecState, index: number): SpecState {
+  return { ...state, customEntities: without(state.customEntities, index) };
+}
+
+export function addCustomNote(state: SpecState, note: Partial<CustomNote> & { name: string }): SpecState {
+  const next = withItem(state.customNotBuild, {
+    name: note.name,
+    note: cleanText(note.note, LIMITS.customDetail),
+  });
+  return next ? { ...state, customNotBuild: next } : state;
+}
+
+export function removeCustomNote(state: SpecState, index: number): SpecState {
+  return { ...state, customNotBuild: without(state.customNotBuild, index) };
+}
+
+/** Sets one part of the user's own stack (cleaned and capped). */
+export function setCustomStackPart(state: SpecState, part: CustomStackPart, value: string): SpecState {
+  if (!CUSTOM_STACK_PARTS.includes(part)) return state;
+  return { ...state, customStack: { ...state.customStack, [part]: cleanText(value, LIMITS.customDetail) } };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -187,6 +369,9 @@ const KEYS = {
   notBuild: "n",
   customNotBuild: "N",
   projectName: "t",
+  suggestPages: "g",
+  suggestData: "d",
+  customStack: "k",
 } as const satisfies Record<keyof SpecState, string>;
 
 const FIELD_ORDER = Object.keys(KEYS) as (keyof SpecState)[];
@@ -219,7 +404,12 @@ export function encodeState(state: SpecState): string {
   const compact: Record<string, unknown> = { v: FORMAT_VERSION };
   for (const field of FIELD_ORDER) {
     const value = clean[field];
-    const isEmpty = value === null || value === "" || (Array.isArray(value) && value.length === 0);
+    const isEmpty =
+      value === null ||
+      value === "" ||
+      value === false ||
+      (Array.isArray(value) && value.length === 0) ||
+      (field === "customStack" && Object.values(value as CustomStack).every((part) => part === ""));
     if (!isEmpty) compact[KEYS[field]] = value;
   }
   return toBase64Url(JSON.stringify(compact));
@@ -246,7 +436,8 @@ export function decodeState(input: string): SpecState | null {
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
 
   const compact = parsed as Record<string, unknown>;
-  if (compact.v !== FORMAT_VERSION) return null;
+  // Version 1 links (custom items as plain strings, no suggest flags or custom stack) still decode.
+  if (compact.v !== FORMAT_VERSION && compact.v !== 1) return null;
 
   const expanded: Partial<Record<keyof SpecState, unknown>> = {};
   for (const field of FIELD_ORDER) {

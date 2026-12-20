@@ -48,6 +48,7 @@ const ICONS = {
   eye: [p("M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"), circle(12, 12, 2.75)],
   info: [circle(12, 12, 9), p("M12 11v5.5"), p("M12 7.5v.01")],
   chevronUp: [p("M6 15l6-6 6 6")],
+  chevronDown: [p("M6 9l6 6 6-6")],
 
   // App types and general fallbacks
   app: [rect(3.5, 4.5, 17, 15, 2.5), p("M3.5 9h17"), p("M7 6.75h.01M9.5 6.75h.01")],

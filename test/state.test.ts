@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { APP_TYPES, getAppType, PICK_FOR_ME_ID } from "../src/data";
+import { APP_TYPES, CUSTOM_STACK_ID, getAppType, PICK_FOR_ME_ID } from "../src/data";
 import {
+  addCustomEntity,
+  addCustomNote,
+  addCustomPage,
   applyAppType,
   cleanCustomList,
   cleanText,
@@ -10,10 +13,14 @@ import {
   encodeState,
   LIMITS,
   loadState,
+  removeCustomEntity,
+  removeCustomNote,
+  removeCustomPage,
   type SpecState,
   STORAGE_KEY,
   sanitizeState,
   saveState,
+  setCustomStackPart,
 } from "../src/state";
 
 /** A tiny in-memory stand-in for localStorage. */
@@ -67,9 +74,15 @@ function filledState(): SpecState {
     ...applyAppType(defaultState(), "web-app"),
     idea: "Track habits with friends ✨ and keep streaks",
     audience: ["students", "friends-family"],
-    customPages: ["Streaks", "Year in review"],
-    customEntities: ["Reminder"],
-    customNotBuild: ["Dark mode"],
+    customPages: [
+      { name: "Streaks", does: "Shows my current and longest streak", access: "signed-in" },
+      { name: "Year in review", does: "", access: "everyone" },
+    ],
+    suggestPages: true,
+    suggestData: true,
+    customStack: { frontend: "Svelte", backend: "", database: "SQLite", auth: "", hosting: "Fly.io" },
+    customEntities: [{ name: "Reminder", fields: "time, message" }],
+    customNotBuild: [{ name: "Dark mode", note: "Later, once the basics work" }],
     projectName: "Habitly",
   };
 }
@@ -83,9 +96,12 @@ describe("defaultState", () => {
       accountMode: "single",
       pages: [],
       customPages: [],
+      suggestPages: false,
       entities: [],
       customEntities: [],
+      suggestData: false,
       stack: PICK_FOR_ME_ID,
+      customStack: { frontend: "", backend: "", database: "", auth: "", hosting: "" },
       notBuild: [],
       customNotBuild: [],
       projectName: "",
@@ -124,17 +140,17 @@ describe("applyAppType", () => {
       idea: "my idea",
       audience: ["students"],
       projectName: "Mine",
-      customPages: ["A"],
-      customEntities: ["B"],
-      customNotBuild: ["C"],
+      customPages: [{ name: "A", does: "", access: "everyone" as const }],
+      customEntities: [{ name: "B", fields: "" }],
+      customNotBuild: [{ name: "C", note: "" }],
     };
     const after = applyAppType(before, "portfolio");
     expect(after.idea).toBe("my idea");
     expect(after.audience).toEqual(["students"]);
     expect(after.projectName).toBe("Mine");
-    expect(after.customPages).toEqual(["A"]);
-    expect(after.customEntities).toEqual(["B"]);
-    expect(after.customNotBuild).toEqual(["C"]);
+    expect(after.customPages).toEqual(before.customPages);
+    expect(after.customEntities).toEqual(before.customEntities);
+    expect(after.customNotBuild).toEqual(before.customNotBuild);
   });
 
   it("replaces the previous app type's suggestions", () => {
@@ -181,7 +197,7 @@ describe("encodeState and decodeState", () => {
 
   it("leaves empty fields out, so the default state stays short", () => {
     const json = base64UrlToText(encodeState(defaultState()));
-    expect(JSON.parse(json)).toEqual({ v: 1, m: "single", s: PICK_FOR_ME_ID });
+    expect(JSON.parse(json)).toEqual({ v: 2, m: "single", s: PICK_FOR_ME_ID });
   });
 
   it("sanitizes before encoding", () => {
@@ -223,7 +239,7 @@ describe("decodeState with bad input", () => {
     ["JSON number", encodeRaw(42)],
     ["JSON null", encodeRaw(null)],
     ["missing version", encodeRaw({ a: "web-app" })],
-    ["wrong version", encodeRaw({ v: 2, a: "web-app" })],
+    ["wrong version", encodeRaw({ v: 3, a: "web-app" })],
     ["version as string", encodeRaw({ v: "1", a: "web-app" })],
     ["oversized input", "A".repeat(LIMITS.encoded + 1)],
     ["a number", 123],
@@ -257,7 +273,11 @@ describe("decodeState with bad input", () => {
         t: 123,
       }),
     );
-    expect(decoded).toEqual({ ...defaultState(), pages: ["landing"], customPages: ["Streaks"] });
+    expect(decoded).toEqual({
+      ...defaultState(),
+      pages: ["landing"],
+      customPages: [{ name: "Streaks", does: "", access: "signed-in" }],
+    });
   });
 
   it("drops unknown ids from every catalogue field", () => {
@@ -307,8 +327,8 @@ describe("sanitizeState limits", () => {
     const many = Array.from({ length: LIMITS.customItems + 10 }, (_, i) => `Item ${i}`);
     const state = sanitizeState({ customPages: many, customEntities: ["z".repeat(LIMITS.customItem + 20)] });
     expect(state.customPages).toHaveLength(LIMITS.customItems);
-    expect(state.customPages[0]).toBe("Item 0");
-    expect(state.customEntities[0]).toHaveLength(LIMITS.customItem);
+    expect(state.customPages[0]?.name).toBe("Item 0");
+    expect(state.customEntities[0]?.name).toHaveLength(LIMITS.customItem);
   });
 
   it("removes duplicate ids and case-insensitive duplicate custom items", () => {
@@ -317,7 +337,7 @@ describe("sanitizeState limits", () => {
       customNotBuild: ["Dark mode", "dark MODE", " Dark   mode "],
     });
     expect(state.pages).toEqual(["landing", "dashboard"]);
-    expect(state.customNotBuild).toEqual(["Dark mode"]);
+    expect(state.customNotBuild).toEqual([{ name: "Dark mode", note: "" }]);
   });
 
   it("keeps the order ids were given in", () => {
@@ -404,5 +424,136 @@ describe("loadState, saveState and clearState", () => {
     expect(loadState(brokenStorage)).toBeNull();
     expect(saveState(filledState(), brokenStorage)).toBe(false);
     expect(() => clearState(brokenStorage)).not.toThrow();
+  });
+});
+
+describe("custom item details", () => {
+  it("clamps does, fields, note and every custom stack part to the detail limit", () => {
+    const long = "w".repeat(LIMITS.customDetail + 80);
+    const state = sanitizeState({
+      customPages: [{ name: "P", does: long, access: "admin" }],
+      customEntities: [{ name: "E", fields: long }],
+      customNotBuild: [{ name: "N", note: long }],
+      customStack: { frontend: long, backend: long, database: long, auth: long, hosting: long },
+    });
+    expect(state.customPages[0]?.does).toHaveLength(LIMITS.customDetail);
+    expect(state.customEntities[0]?.fields).toHaveLength(LIMITS.customDetail);
+    expect(state.customNotBuild[0]?.note).toHaveLength(LIMITS.customDetail);
+    for (const part of Object.values(state.customStack)) expect(part).toHaveLength(LIMITS.customDetail);
+  });
+
+  it("falls back to a safe access for an unknown value, and keeps valid ones", () => {
+    const state = sanitizeState({
+      customPages: [
+        { name: "A", access: "root" },
+        { name: "B", access: "admin" },
+        { name: "C", access: "everyone" },
+      ],
+    });
+    expect(state.customPages.map((page) => page.access)).toEqual(["signed-in", "admin", "everyone"]);
+  });
+
+  it("ignores wrongly typed detail values and non-object stacks", () => {
+    const state = sanitizeState({
+      customPages: [{ name: "A", does: 5 }],
+      customEntities: [{ name: "E", fields: ["x"] }],
+      customStack: "svelte",
+      suggestPages: "yes",
+      suggestData: 1,
+    });
+    expect(state.customPages[0]?.does).toBe("");
+    expect(state.customEntities[0]?.fields).toBe("");
+    expect(state.customStack).toEqual(defaultState().customStack);
+    expect(state.suggestPages).toBe(false);
+    expect(state.suggestData).toBe(true);
+  });
+
+  it("round-trips details, suggest flags and the custom stack through a share link", () => {
+    const state = { ...filledState(), stack: CUSTOM_STACK_ID };
+    expect(decodeState(encodeState(state))).toEqual(sanitizeState(state));
+    const decoded = decodeState(encodeState(state));
+    expect(decoded?.customStack.database).toBe("SQLite");
+    expect(decoded?.suggestPages).toBe(true);
+  });
+
+  it("leaves out empty details, false flags and an empty custom stack from the link", () => {
+    const json = JSON.parse(base64UrlToText(encodeState(defaultState())));
+    expect(json).toEqual({ v: 2, m: "single", s: PICK_FOR_ME_ID });
+  });
+});
+
+describe("migrating v1 saved state and share links", () => {
+  const v1 = {
+    v: 1,
+    a: "web-app",
+    m: "single",
+    p: ["landing"],
+    P: ["Streaks", "  Year   in review "],
+    E: ["Reminder"],
+    N: ["Dark mode"],
+  };
+
+  it("turns plain-string custom items into objects with empty details", () => {
+    const decoded = decodeState(encodeRaw(v1));
+    expect(decoded?.customPages).toEqual([
+      { name: "Streaks", does: "", access: "signed-in" },
+      { name: "Year in review", does: "", access: "signed-in" },
+    ]);
+    expect(decoded?.customEntities).toEqual([{ name: "Reminder", fields: "" }]);
+    expect(decoded?.customNotBuild).toEqual([{ name: "Dark mode", note: "" }]);
+    expect(decoded?.suggestPages).toBe(false);
+    expect(decoded?.suggestData).toBe(false);
+    expect(decoded?.customStack).toEqual(defaultState().customStack);
+  });
+
+  it("gives migrated pages 'everyone' access when the app has no accounts", () => {
+    const decoded = decodeState(encodeRaw({ ...v1, m: "none" }));
+    expect(decoded?.customPages.every((page) => page.access === "everyone")).toBe(true);
+  });
+
+  it("still rejects unknown format versions", () => {
+    expect(decodeState(encodeRaw({ ...v1, v: 3 }))).toBeNull();
+    expect(decodeState(encodeRaw({ ...v1, v: 0 }))).toBeNull();
+  });
+
+  it("loads old saved state from the same storage key", () => {
+    const storage = fakeStorage({ [STORAGE_KEY]: encodeRaw(v1) });
+    expect(loadState(storage)?.customPages[0]).toEqual({ name: "Streaks", does: "", access: "signed-in" });
+  });
+});
+
+describe("editing helpers", () => {
+  it("adds and removes custom pages without changing the original state", () => {
+    const start = { ...defaultState(), accountMode: "none" };
+    const added = addCustomPage(start, { name: "  Pricing ", does: "Shows plans" });
+    expect(start.customPages).toEqual([]);
+    expect(added.customPages).toEqual([{ name: "Pricing", does: "Shows plans", access: "everyone" }]);
+    expect(removeCustomPage(added, 0).customPages).toEqual([]);
+    expect(removeCustomPage(added, 5).customPages).toHaveLength(1);
+  });
+
+  it("ignores empty and duplicate names, and stops at the limit", () => {
+    let state = addCustomPage(defaultState(), { name: "A" });
+    expect(addCustomPage(state, { name: "   " })).toBe(state);
+    expect(addCustomPage(state, { name: "a" })).toBe(state);
+    for (let i = 0; i < LIMITS.customItems + 5; i++) state = addCustomPage(state, { name: `Page ${i}` });
+    expect(state.customPages).toHaveLength(LIMITS.customItems);
+  });
+
+  it("adds and removes data and notes", () => {
+    let state = addCustomEntity(defaultState(), { name: "Habit", fields: "title, done" });
+    state = addCustomNote(state, { name: "Payments", note: "Later" });
+    expect(state.customEntities).toEqual([{ name: "Habit", fields: "title, done" }]);
+    expect(state.customNotBuild).toEqual([{ name: "Payments", note: "Later" }]);
+    state = removeCustomNote(removeCustomEntity(state, 0), 0);
+    expect(state.customEntities).toEqual([]);
+    expect(state.customNotBuild).toEqual([]);
+  });
+
+  it("sets one custom stack part, cleaned and capped", () => {
+    const state = setCustomStackPart(defaultState(), "database", `  Postgres\n${"x".repeat(500)}`);
+    expect(state.customStack.database).toHaveLength(LIMITS.customDetail);
+    expect(state.customStack.database.startsWith("Postgres x")).toBe(true);
+    expect(state.customStack.frontend).toBe("");
   });
 });

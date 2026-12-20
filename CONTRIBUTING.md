@@ -14,7 +14,7 @@ These are what make specstarter trustworthy, so every change has to keep them:
 
 ## Set up
 
-You need [Node.js](https://nodejs.org/) 20.19 or newer (22 is what CI uses).
+You need [Node.js](https://nodejs.org/) 20.19 or newer (CI runs Node 26).
 
 ```bash
 git clone https://github.com/abdullahafaq/specstarter.git
@@ -46,9 +46,9 @@ Before you open a pull request, run `npm run lint`, `npm run typecheck`, `npm te
 src/
   main.ts          boots the app
   state.ts         the answers (SpecState), share links and saving to localStorage
-  generator.ts     turns answers into the prompt and the AGENTS.md file (pure functions, no DOM)
-  data/            app types, audiences, pages, data entities, stacks and the "not building" list
-  ui/              the wizard steps, stepper, preview panel and buttons
+  generator.ts     turns answers into the spec and the AGENTS.md file (pure functions, no DOM)
+  data/            app types, audiences, pages, data entities, stacks and the "not now" list
+  ui/              the step questions, app shell, document preview and downloads
   styles/          CSS
 test/              Vitest tests for state, data and the generator
 docs/              CUSTOMISING.md and PROMPT-DESIGN.md
@@ -78,7 +78,7 @@ Keep it keyboard friendly (every control reachable with Tab, a visible focus rin
 
 1. Fork the repo and create a branch from `main` (`git checkout -b add-habit-tracker`).
 2. Make your change, with tests if behaviour changed.
-3. Add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) if users would notice the change.
+3. Add a line to the top entry of [CHANGELOG.md](CHANGELOG.md) if users would notice the change.
 4. Run the four checks above.
 5. Open the pull request and fill in the template.
 

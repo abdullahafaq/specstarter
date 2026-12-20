@@ -30,7 +30,7 @@ import { createPreview } from "./preview";
 import { ideaPlaceholder, STEPS } from "./steps";
 
 const TARGET_KEY = "specstarter:target";
-const MOBILE_QUERY = "(max-width: 60rem)";
+const MOBILE_QUERY = "(max-width: 63.99rem)";
 const SAVE_DELAY_MS = 150;
 
 function readTarget(): Target {
@@ -76,36 +76,61 @@ export function mountApp(main: HTMLElement): void {
 
   let target: Target = readTarget();
   let stepIndex = 0;
+  // True once "Finish" is pressed: the question area shows the "Your spec is ready" panel.
+  let finished = false;
   // A step only shows its tick once you've seen it, so pre-ticked suggestions don't look like your answers.
   const seen = new Set<number>([0]);
   let lastHash = "";
   let saveTimer = 0;
   let previewFrame = 0;
+  // Set when something other than an answer rewrote the spec (a new target), so no section is highlighted.
+  let skipFlash = false;
 
-  // ---- Wizard ----
+  // ---- Wizard: step list, one step at a time, then Back / Next in the footer ----
+  const railList = h("ol", { class: "rail__list" });
+  const rail = h(
+    "nav",
+    { class: "rail", "aria-label": "Steps" },
+    railList,
+    h("div", { class: "rail__foot" }, quietRow()),
+  );
   const stepperList = h("ol");
   const stepper = h("nav", { class: "stepper", "aria-label": "Steps" }, stepperList);
   const tray = h("div", { class: "tray", "data-step": "1" });
+  const navSlot = h("div", { class: "step-nav-slot" });
+  const scrollArea = h("div", { class: "wizard__scroll" }, h("div", { class: "wizard__inner" }, tray));
   const wizard = h(
     "section",
     { class: "wizard", "aria-labelledby": "wizard-title" },
     h(
-      "div",
-      { class: "wizard__intro" },
-      h(
-        "h1",
-        { class: "wizard__title", id: "wizard-title" },
-        "Turn your app idea into a spec your AI can build",
-      ),
-      h(
-        "p",
-        { class: "wizard__lede" },
-        "Six short steps, mostly clicks. The spec writes itself as you go, ready to paste into any AI coding tool.",
-      ),
+      "h1",
+      { class: "visually-hidden", id: "wizard-title" },
+      "Turn an app idea into a spec your AI can build",
     ),
-    stepper,
-    tray,
+    h("div", { class: "wizard__top" }, stepper),
+    scrollArea,
+    h("div", { class: "wizard__foot" }, navSlot, h("div", { class: "wizard__quiet" }, quietRow())),
   );
+
+  /** Start over, and the sister projects. It sits in the step list on wide screens and under the questions elsewhere. */
+  function quietRow(): HTMLElement {
+    return h(
+      "div",
+      { class: "quiet-row" },
+      h(
+        "button",
+        { type: "button", class: "btn btn--quiet", onclick: () => startOver() },
+        icon("reset"),
+        "Start over",
+      ),
+      h(
+        "div",
+        { class: "quiet-row__links" },
+        h("a", { href: "https://github.com/abdullahafaq/groundwork", rel: "noopener" }, "groundwork"),
+        h("a", { href: "https://github.com/abdullahafaq/vibepatrol", rel: "noopener" }, "vibepatrol"),
+      ),
+    );
+  }
 
   // ---- Preview ----
   const preview = createPreview(target, {
@@ -113,25 +138,18 @@ export function mountApp(main: HTMLElement): void {
       target = next;
       writeTarget(next);
       preview.setTarget(next);
-      schedulePreview();
+      schedulePreview(false);
     },
     onCopy: () => void copySpec(),
-    onDownloadSpec: () => {
-      downloadText(specFilename(), generateSpec(state, target));
-      feedback.announce(`Downloaded ${specFilename()}.`);
-    },
-    onDownloadAgents: () => {
-      downloadText("AGENTS.md", generateAgentsMd(state));
-      feedback.toast("Downloaded AGENTS.md. Put it in the root of your project folder.");
-    },
+    onDownloadSpec: () => downloadSpec(),
+    onDownloadAgents: () => downloadAgents(),
     onShare: () => void shareLink(),
-    onReset: () => startOver(),
     onClose: () => closeSheet(),
   });
 
   // ---- Mobile bar and sheet ----
-  const showLabel = h("span", null, "Show spec");
-  const showCount = h("span", { class: "count tag" }, "0 words");
+  const showLabel = h("span", null, "View spec");
+  const showCount = h("span", { class: "mobile-bar__count" }, "0 words");
   const showButton = h(
     "button",
     {
@@ -152,12 +170,12 @@ export function mountApp(main: HTMLElement): void {
       "button",
       { type: "button", class: "btn btn--primary", onclick: () => void copySpec() },
       icon("copy"),
-      "Copy",
+      "Copy spec",
     ),
   );
   const scrim = h("div", { class: "scrim", "aria-hidden": "true", onclick: () => closeSheet() });
 
-  main.replaceChildren(h("div", { class: "workspace" }, wizard, preview.el));
+  main.replaceChildren(h("div", { class: "workspace" }, rail, wizard, preview.el));
   document.body.append(mobileBar, scrim);
 
   // ---- Rendering ----
@@ -167,101 +185,249 @@ export function mountApp(main: HTMLElement): void {
     return slug ? `${slug}-spec.md` : "spec.md";
   }
 
+  function isAnswered(i: number): boolean {
+    const step = STEPS[i];
+    return finished || (step !== undefined && seen.has(i) && step.isDone(state));
+  }
+
   function renderStepper(): void {
+    railList.replaceChildren();
     stepperList.replaceChildren();
     for (const [i, step] of STEPS.entries()) {
-      const done = seen.has(i) && step.isDone(state);
-      const current = i === stepIndex;
-      stepperList.appendChild(
+      const done = isAnswered(i);
+      const current = i === stepIndex && !finished;
+      const raw = step.summary(state);
+      // Pre-ticked suggestions are labelled as such until you've visited the step.
+      const summary =
+        !raw || (!seen.has(i) && state.appType === null)
+          ? finished
+            ? "Skipped"
+            : "Not answered"
+          : seen.has(i) || finished
+            ? raw
+            : `Suggested: ${raw}`;
+      const status = done ? ", answered" : "";
+      const flags = `${done ? " is-done" : ""}${current ? " is-current" : ""}`;
+      const circle = () =>
+        h("span", { class: "step-dot", "aria-hidden": "true" }, done ? icon("check") : String(i + 1));
+
+      railList.appendChild(
         h(
           "li",
-          { "data-step": i + 1 },
+          null,
           h(
             "button",
             {
               type: "button",
-              class: `stepper__btn${done ? " is-done" : ""}`,
+              class: `rail__btn${flags}`,
               "aria-current": current ? "step" : null,
               onclick: () => goTo(i, true),
             },
-            h("span", { class: "stepper__num", "aria-hidden": "true" }, done ? icon("check") : String(i + 1)),
-            h("span", { class: "stepper__name" }, step.name),
+            circle(),
             h(
               "span",
-              { class: "visually-hidden" },
-              `, step ${i + 1} of ${STEPS.length}${done ? ", answered" : ""}`,
+              { class: "rail__text" },
+              h("span", { class: "rail__name" }, step.name),
+              h("span", { class: "rail__summary" }, summary),
             ),
+            h("span", { class: "visually-hidden" }, `, step ${i + 1} of ${STEPS.length}${status}`),
+          ),
+        ),
+      );
+
+      const linked = i > 0 && isAnswered(i - 1);
+      stepperList.appendChild(
+        h(
+          "li",
+          { class: linked ? "is-linked" : "" },
+          h(
+            "button",
+            {
+              type: "button",
+              class: `stepper__btn${flags}`,
+              "aria-current": current ? "step" : null,
+              onclick: () => goTo(i, true),
+            },
+            circle(),
+            h("span", { class: "stepper__name" }, step.name),
+            h("span", { class: "visually-hidden" }, `, step ${i + 1} of ${STEPS.length}${status}`),
           ),
         ),
       );
     }
   }
 
+  function finishPanel(): HTMLElement {
+    const copyLabel = h("span", null, "Copy spec");
+    const copyBtn = h(
+      "button",
+      {
+        type: "button",
+        class: "btn btn--primary btn--lg",
+        onclick: () => {
+          void copySpec().then((ok) => {
+            if (!ok) return;
+            copyLabel.textContent = "Copied";
+            window.setTimeout(() => {
+              copyLabel.textContent = "Copy spec";
+            }, 1800);
+          });
+        },
+      },
+      icon("copy"),
+      copyLabel,
+    );
+    const steps = [
+      "Make an empty folder and open your coding agent there.",
+      "Paste the spec as your first message. It saves it as SPEC.md and asks you a few questions.",
+      "Then say \u201CDo T1\u201D, review it, commit, start a fresh session, and say \u201CDo T2\u201D. Carry on like that.",
+    ];
+    return h(
+      "div",
+      { class: "finish" },
+      h(
+        "div",
+        { class: "finish__actions" },
+        copyBtn,
+        h(
+          "div",
+          { class: "finish__more" },
+          h(
+            "button",
+            { type: "button", class: "btn", onclick: () => downloadSpec() },
+            icon("download"),
+            "Download .md",
+          ),
+          h(
+            "button",
+            { type: "button", class: "btn", onclick: () => downloadAgents() },
+            icon("fileText"),
+            "AGENTS.md",
+          ),
+        ),
+      ),
+      h(
+        "div",
+        { class: "finish__how" },
+        h("h3", { class: "finish__how-title" }, "How to use it"),
+        h(
+          "ol",
+          { class: "finish__steps" },
+          steps.map((text, i) =>
+            h(
+              "li",
+              null,
+              h("span", { class: "step-dot", "aria-hidden": "true" }, String(i + 1)),
+              h("span", null, text),
+            ),
+          ),
+        ),
+      ),
+      h(
+        "button",
+        { type: "button", class: "btn btn--ghost finish__edit", onclick: () => goTo(STEPS.length - 1, true) },
+        icon("arrowLeft"),
+        "Edit answers",
+      ),
+    );
+  }
+
   function renderStep(focus: boolean): void {
     const step = STEPS[stepIndex];
     if (!step) return;
     const number = stepIndex + 1;
-    tray.dataset.step = String(number);
+    tray.dataset.step = finished ? "done" : String(number);
 
-    const title = h("h2", { class: "step__title", id: "step-title", tabindex: -1 }, step.title);
-    const body = step.render({
-      state,
-      update: (patch) => setState({ ...state, ...patch }, { rerender: false }),
-      chooseAppType: (id) => chooseAppType(id),
-      announce: feedback.announce,
-    });
-
-    const isLast = stepIndex === STEPS.length - 1;
-    const next = STEPS[stepIndex + 1];
-    const nav = h(
-      "div",
-      { class: "step-nav" },
-      stepIndex > 0
-        ? h(
-            "button",
-            { type: "button", class: "btn btn--back", onclick: () => goTo(stepIndex - 1, true) },
-            icon("arrowLeft"),
-            "Back",
-          )
-        : h("span", { class: "step-nav__spacer" }),
-      h(
-        "button",
-        {
-          type: "button",
-          class: "btn btn--next",
-          onclick: () => (isLast ? finish() : goTo(stepIndex + 1, true)),
-        },
-        isLast ? "See your spec" : `Next: ${next?.name ?? ""}`,
-        icon(isLast ? "eye" : "arrowRight"),
-      ),
-    );
-
-    const section = h(
-      "div",
-      {
-        class: `step${focus && !prefersReducedMotion() ? " is-entering" : ""}`,
-        role: "group",
-        "aria-labelledby": "step-title",
-      },
-      h(
+    let section: HTMLElement;
+    let title: HTMLElement;
+    if (finished) {
+      title = h("h2", { class: "step__title", id: "step-title", tabindex: -1 }, "Your spec is ready");
+      section = h(
         "div",
-        { class: "step__head" },
-        h("p", { class: "step__count" }, `Step ${number} of ${STEPS.length}`),
-        title,
-        h("p", { class: "step__hint" }, icon("info"), step.hint),
-      ),
-      body,
-      nav,
-    );
+        {
+          class: `step${focus && !prefersReducedMotion() ? " is-entering" : ""}`,
+          role: "group",
+          "aria-labelledby": "step-title",
+        },
+        h(
+          "div",
+          { class: "step__head" },
+          h("p", { class: "step__count" }, "All 6 steps done"),
+          title,
+          h("p", { class: "step__hint" }, "Take it with you, then hand it to your AI."),
+        ),
+        finishPanel(),
+      );
+      navSlot.replaceChildren();
+    } else {
+      title = h("h2", { class: "step__title", id: "step-title", tabindex: -1 }, step.title);
+      const body = step.render({
+        state,
+        update: (patch) => setState({ ...state, ...patch }, { rerender: false }),
+        chooseAppType: (id) => chooseAppType(id),
+        announce: feedback.announce,
+      });
+
+      const isLast = stepIndex === STEPS.length - 1;
+      const next = STEPS[stepIndex + 1];
+      navSlot.replaceChildren(
+        h(
+          "div",
+          { class: "step-nav" },
+          stepIndex > 0
+            ? h(
+                "button",
+                { type: "button", class: "btn btn--back", onclick: () => goTo(stepIndex - 1, true) },
+                icon("arrowLeft"),
+                "Back",
+              )
+            : h("span", { class: "step-nav__spacer" }),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "btn btn--next",
+              onclick: () => (isLast ? finish() : goTo(stepIndex + 1, true)),
+            },
+            isLast ? "Finish" : `Next: ${next?.name ?? ""}`,
+            icon(isLast ? "check" : "arrowRight"),
+          ),
+        ),
+      );
+
+      section = h(
+        "div",
+        {
+          class: `step${focus && !prefersReducedMotion() ? " is-entering" : ""}`,
+          role: "group",
+          "aria-labelledby": "step-title",
+        },
+        h(
+          "div",
+          { class: "step__head" },
+          h("p", { class: "step__count" }, `Step ${number} of ${STEPS.length}`),
+          title,
+          h("p", { class: "step__hint" }, step.hint),
+          stepIndex === 0
+            ? h("p", { class: "step__promise" }, "No AI, no account, nothing leaves your browser.")
+            : null,
+        ),
+        body,
+      );
+    }
     tray.replaceChildren(section);
 
     if (focus) {
       // Let the preview follow along: show the part of the spec this step fills in.
-      window.requestAnimationFrame(() => preview.reveal(step.sections));
+      if (!finished) window.requestAnimationFrame(() => preview.reveal(step.sections));
       title.focus({ preventScroll: true });
-      const top = stepper.getBoundingClientRect().top;
-      if (top < 0 || top > window.innerHeight * 0.6) {
-        stepper.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+      if (mobile.matches) {
+        const top = stepper.getBoundingClientRect().top;
+        if (top < 0 || top > window.innerHeight * 0.6) {
+          stepper.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+        }
+      } else {
+        scrollArea.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
       }
     }
   }
@@ -269,12 +435,14 @@ export function mountApp(main: HTMLElement): void {
   function renderPreview(): void {
     previewFrame = 0;
     const markdown = generateSpec(state, target);
-    preview.render(markdown, { filename: specFilename(), empty: state.appType === null });
+    preview.render(markdown, { filename: specFilename(), empty: state.appType === null, flash: !skipFlash });
+    skipFlash = false;
     const count = countWords(markdown);
     showCount.textContent = `${count.toLocaleString("en-GB")} words`;
   }
 
-  function schedulePreview(): void {
+  function schedulePreview(flash = true): void {
+    if (!flash) skipFlash = true;
     if (previewFrame) return;
     previewFrame = window.requestAnimationFrame(renderPreview);
   }
@@ -331,34 +499,38 @@ export function mountApp(main: HTMLElement): void {
   function goTo(index: number, focus: boolean): void {
     if (index < 0 || index >= STEPS.length) return;
     stepIndex = index;
+    finished = false;
     seen.add(index);
     renderStepper();
     renderStep(focus);
   }
 
   function finish(): void {
-    if (mobile.matches) {
-      openSheet(null);
-    } else {
-      preview.copyButton.focus();
-      feedback.announce("Your spec is ready. Copy it, download it or share a link.");
-    }
+    finished = true;
+    for (const i of STEPS.keys()) seen.add(i);
+    renderStepper();
+    renderStep(true);
+    feedback.announce("Your spec is ready. Copy it, download it or share a link.");
   }
 
   function startOver(): void {
     const before = state;
     const beforeStep = stepIndex;
+    const beforeFinished = finished;
     const beforeSeen = new Set(seen);
     clearState();
     stepIndex = 0;
+    finished = false;
     seen.clear();
     seen.add(0);
+    skipFlash = true;
     setState(defaultState(), { rerender: true });
     closeSheet();
     feedback.toast("Started over with a blank spec.", {
       label: "Undo",
       run: () => {
         stepIndex = beforeStep;
+        finished = beforeFinished;
         for (const i of beforeSeen) seen.add(i);
         setState(before, { rerender: true });
         feedback.announce("Undone. Your answers are back.");
@@ -368,7 +540,7 @@ export function mountApp(main: HTMLElement): void {
 
   // ---- Actions ----
 
-  async function copySpec(): Promise<void> {
+  async function copySpec(): Promise<boolean> {
     const ok = await copyText(generateSpec(state, target));
     if (ok) {
       preview.showCopied();
@@ -376,6 +548,17 @@ export function mountApp(main: HTMLElement): void {
     } else {
       feedback.toast("Couldn't reach the clipboard. Select the text in the preview and copy it by hand.");
     }
+    return ok;
+  }
+
+  function downloadSpec(): void {
+    downloadText(specFilename(), generateSpec(state, target));
+    feedback.announce(`Downloaded ${specFilename()}.`);
+  }
+
+  function downloadAgents(): void {
+    downloadText("AGENTS.md", generateAgentsMd(state));
+    feedback.toast("Downloaded AGENTS.md. Put it in the root of your project folder.");
   }
 
   async function shareLink(): Promise<void> {
@@ -397,12 +580,7 @@ export function mountApp(main: HTMLElement): void {
 
   let opener: HTMLElement | null = null;
   const inertTargets = (): Element[] =>
-    [
-      document.querySelector(".site-header"),
-      document.querySelector(".site-footer"),
-      wizard,
-      mobileBar,
-    ].filter((el): el is Element => el !== null);
+    [document.querySelector(".site-header"), wizard, mobileBar].filter((el): el is Element => el !== null);
 
   function openSheet(from: HTMLElement | null): void {
     if (!mobile.matches) return;
@@ -453,6 +631,7 @@ export function mountApp(main: HTMLElement): void {
     }
     lastHash = value;
     stepIndex = 0;
+    finished = false;
     markAllSeen(fromLink);
     setState(fromLink ?? defaultState(), { rerender: true });
     feedback.announce("Loaded the answers from the link.");

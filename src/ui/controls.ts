@@ -4,7 +4,6 @@
  * screen readers work the way people already expect.
  */
 
-import { LIMITS } from "../state";
 import { type Child, h, uid } from "./dom";
 import { icon } from "./icons";
 
@@ -13,11 +12,13 @@ export interface CardOption {
   label: string;
   blurb?: string;
   icon?: string;
-  /** Extra content under the blurb, such as tags or a parts list. */
+  /** Extra content inside the card under the blurb, such as a parts list. Shown only while the card is picked when `cardClass` says so. */
   extra?: Child | Child[];
+  /** Content under the card that holds its own form controls. It can't live inside the card's label. Shown while picked. */
+  panel?: HTMLElement | null;
 }
 
-/** A one-from-many choice drawn as big cards. Arrow keys move between them, Enter or Space picks. */
+/** A one-from-many choice drawn as cards. Arrow keys move between them, Enter or Space picks. */
 export function radioCards(opts: {
   name: string;
   legend: string;
@@ -26,10 +27,11 @@ export function radioCards(opts: {
   options: CardOption[];
   value: string | null;
   onChange: (id: string) => void;
+  /** "grid" is two columns, "wide" and "three" are one column. */
   variant?: "grid" | "wide" | "three";
+  /** "compact" puts the icon beside the label. */
+  compact?: boolean;
   cardClass?: string;
-  /** Put the label on the icon row (used by the wide stack cards). */
-  labelInTop?: boolean;
 }): HTMLFieldSetElement {
   const helpId = opts.help ? uid("help") : null;
   const variantClass =
@@ -55,21 +57,26 @@ export function radioCards(opts: {
     input.setAttribute("aria-labelledby", labelId);
     if (blurbId) input.setAttribute("aria-describedby", blurbId);
 
+    const classes = ["card", opts.compact ? "card--compact" : "", opts.cardClass ?? ""].filter(Boolean);
     list.appendChild(
       h(
-        "label",
-        { class: `card${opts.cardClass ? ` ${opts.cardClass}` : ""}` },
-        input,
+        "div",
+        { class: "card-wrap" },
         h(
-          "span",
-          { class: "card__top" },
-          option.icon ? icon(option.icon, "card__icon") : null,
-          opts.labelInTop ? h("span", { class: "card__label", id: labelId }, option.label) : null,
-          h("span", { class: "card__tick" }, icon("check")),
+          "label",
+          { class: classes.join(" ") },
+          input,
+          h(
+            "span",
+            { class: "card__top" },
+            option.icon ? icon(option.icon, "card__icon") : null,
+            h("span", { class: "card__label", id: labelId }, option.label),
+            h("span", { class: "card__tick" }, icon("check")),
+          ),
+          option.blurb ? h("span", { class: "card__blurb", id: blurbId }, option.blurb) : null,
+          option.extra ?? null,
         ),
-        opts.labelInTop ? null : h("span", { class: "card__label", id: labelId }, option.label),
-        option.blurb ? h("span", { class: "card__blurb", id: blurbId }, option.blurb) : null,
-        option.extra ?? null,
+        option.panel ? h("div", { class: "card-panel" }, option.panel) : null,
       ),
     );
   }
@@ -145,21 +152,29 @@ export interface CheckItem {
   suggested?: boolean;
 }
 
-/** A checklist with one row per item, for pages and data. */
+/**
+ * A checklist with one row per item, for pages, data and "not now". `items` are the relevant ones;
+ * `moreItems` (the rest of the catalogue) sit behind a "Show all" button.
+ */
 export function checklist(opts: {
   legend: string;
   help?: string;
   items: CheckItem[];
+  moreItems?: CheckItem[];
+  /** Completes "Show all N ...", for example "pages". */
+  moreNoun?: string;
   values: string[];
   onChange: (values: string[]) => void;
 }): HTMLFieldSetElement {
   const helpId = opts.help ? uid("help") : null;
+  const more = opts.moreItems ?? [];
+  const all = [...opts.items, ...more];
   const selected = new Set(opts.values);
-  const known = new Set(opts.items.map((i) => i.id));
+  const known = new Set(all.map((i) => i.id));
   const extras = opts.values.filter((id) => !known.has(id));
-  const list = h("div", { class: "checklist" });
+  const moreIds = new Set(more.map((i) => i.id));
 
-  for (const item of opts.items) {
+  const buildRow = (item: CheckItem): HTMLElement => {
     const labelId = uid("row");
     const descId = item.description || item.detail ? uid("row-desc") : null;
     const input = h("input", {
@@ -172,36 +187,69 @@ export function checklist(opts: {
         if (input.checked) selected.add(item.id);
         else selected.delete(item.id);
         opts.onChange(
-          opts.items
+          all
             .map((i) => i.id)
             .filter((id) => selected.has(id))
             .concat(extras),
         );
+        syncToggle();
       },
     });
-    list.appendChild(
+    return h(
+      "label",
+      { class: "check-row" },
+      input,
+      h("span", { class: "chip__box" }, icon("check")),
       h(
-        "label",
-        { class: "check-row" },
-        input,
-        h("span", { class: "chip__box" }, icon("check")),
+        "span",
+        { class: "check-row__text" },
         h(
           "span",
-          { class: "check-row__text" },
+          { class: "check-row__head" },
           h("span", { class: "check-row__label", id: labelId }, item.label),
-          descId
-            ? h(
-                "span",
-                { id: descId, class: "check-row__text" },
-                item.description ? h("span", { class: "check-row__desc" }, item.description) : null,
-                item.detail ? h("span", { class: "check-row__fields" }, item.detail) : null,
-              )
-            : null,
+          item.suggested ? h("span", { class: "tag tag--accent" }, "suggested") : null,
         ),
-        item.suggested ? h("span", { class: "tag tag--accent" }, "suggested") : h("span"),
+        descId
+          ? h(
+              "span",
+              { id: descId, class: "check-row__text" },
+              item.description ? h("span", { class: "check-row__desc" }, item.description) : null,
+              item.detail ? h("span", { class: "check-row__fields" }, item.detail) : null,
+            )
+          : null,
       ),
     );
+  };
+
+  const list = h("div", { class: "checklist" }, opts.items.map(buildRow));
+  const moreId = uid("more");
+  const moreList = h(
+    "div",
+    { class: "checklist checklist--more", id: moreId, hidden: true },
+    more.length > 0 ? h("p", { class: "checklist__sub" }, "Everything else") : null,
+    more.map(buildRow),
+  );
+  let open = false;
+  const toggle = h("button", {
+    type: "button",
+    class: "btn btn--ghost show-all",
+    "aria-controls": moreId,
+    "aria-expanded": "false",
+    onclick: () => {
+      open = !open;
+      moreList.hidden = !open;
+      syncToggle();
+    },
+  });
+  function syncToggle(): void {
+    const picked = [...moreIds].filter((id) => selected.has(id)).length;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open
+      ? "Show fewer"
+      : `Show all ${all.length} ${opts.moreNoun ?? "options"}${picked > 0 ? ` (${picked} picked inside)` : ""}`;
+    toggle.prepend(icon(open ? "chevronUp" : "chevronDown"));
   }
+  syncToggle();
 
   return h(
     "fieldset",
@@ -209,113 +257,276 @@ export function checklist(opts: {
     h("legend", { class: "field-group__label" }, opts.legend),
     opts.help ? h("p", { class: "field-group__help", id: helpId }, opts.help) : null,
     list,
+    more.length > 0 ? [toggle, moreList] : null,
   );
 }
 
-const MAX_OWN_ITEMS = LIMITS.customItems;
-const MAX_OWN_LENGTH = LIMITS.customItem;
-
-/** "Add your own": a small input that adds free-text items, each removable. */
-export function ownItems(opts: {
+export interface OwnField {
+  key: string;
   label: string;
-  placeholder: string;
-  items: string[];
-  onChange: (items: string[]) => void;
+  kind: "text" | "select";
+  placeholder?: string;
+  help?: string;
+  maxLength?: number;
+  required?: boolean;
+  options?: { value: string; label: string }[];
+}
+
+type Values = Record<string, string>;
+
+/**
+ * "Add your own": a bordered form with labelled fields, and the items added so far as editable rows.
+ * Edit loads a row back into the form; Remove deletes it. `read` and `make` convert between an item and
+ * its form values, and `make` returns null when the values aren't valid.
+ */
+export function ownList<T>(opts: {
+  title: string;
+  /** Singular, for "Add page", "Edit page". */
+  noun: string;
+  intro?: string;
+  fields: OwnField[];
+  items: T[];
+  max: number;
+  read: (item: T) => Values;
+  make: (values: Values) => T | null;
+  /** The line under a row's name. */
+  detail: (item: T) => string;
+  onChange: (items: T[]) => void;
   announce: (message: string) => void;
 }): HTMLElement {
   let items = [...opts.items];
-  const inputId = uid("own");
-  const helpId = uid("own-help");
-  const list = h("ul", { class: "own__list", "aria-label": opts.label });
-  const help = h("p", { class: "field__help", id: helpId });
-  const input = h("input", {
-    class: "input",
-    id: inputId,
-    type: "text",
-    name: inputId,
-    autocomplete: "off",
-    maxlength: MAX_OWN_LENGTH,
-    placeholder: opts.placeholder,
-    "aria-describedby": helpId,
-    onkeydown: (event: Event) => {
-      if ((event as KeyboardEvent).key === "Enter") {
-        event.preventDefault();
-        add();
-      }
-    },
-  });
-  const addBtn = h("button", { type: "button", class: "btn", onclick: () => add() }, icon("plus"), "Add");
+  let editing = -1;
+  const name = opts.fields[0]?.key ?? "name";
+  const listId = uid("own-list");
+  const list = h("ul", { class: "own-rows", id: listId, "aria-label": "Added by you" });
+  const heading = h("h3", { class: "own-form__title" }, opts.title);
+  const message = h("p", { class: "own-form__message", role: "status" });
+  const controls = new Map<string, HTMLInputElement | HTMLSelectElement>();
 
-  function setHelp(): void {
-    help.textContent =
-      items.length >= MAX_OWN_ITEMS ? `That's the limit of ${MAX_OWN_ITEMS}. Remove one to add another.` : "";
+  const fieldEls = opts.fields.map((field) => {
+    const id = uid(`own-${field.key}`);
+    const helpId = field.help ? uid("own-help") : null;
+    const control =
+      field.kind === "select"
+        ? h(
+            "select",
+            { class: "input select", id, "aria-describedby": helpId },
+            (field.options ?? []).map((o) => h("option", { value: o.value }, o.label)),
+          )
+        : h("input", {
+            class: "input",
+            id,
+            type: "text",
+            autocomplete: "off",
+            maxlength: field.maxLength,
+            placeholder: field.placeholder,
+            "aria-describedby": helpId,
+            "aria-required": field.required ? "true" : null,
+            onkeydown: (event: Event) => {
+              if ((event as KeyboardEvent).key === "Enter") {
+                event.preventDefault();
+                submit();
+              }
+            },
+          });
+    controls.set(field.key, control);
+    return h(
+      "div",
+      { class: "field" },
+      h(
+        "label",
+        { class: "field__label", for: id },
+        field.label,
+        field.required ? "" : h("span", { class: "field__opt" }, " (optional)"),
+      ),
+      control,
+      field.help ? h("p", { class: "field__help", id: helpId }, field.help) : null,
+    );
+  });
+
+  const submitBtn = h("button", { type: "button", class: "btn btn--primary", onclick: () => submit() });
+  const cancelBtn = h(
+    "button",
+    { type: "button", class: "btn btn--ghost", hidden: true, onclick: () => resetForm() },
+    "Cancel",
+  );
+
+  function setSubmitLabel(): void {
+    submitBtn.replaceChildren(
+      icon(editing >= 0 ? "check" : "plus"),
+      editing >= 0 ? "Save changes" : `Add ${opts.noun}`,
+    );
+    heading.textContent = editing >= 0 ? `Edit ${opts.noun}` : opts.title;
+    cancelBtn.hidden = editing < 0;
   }
 
-  function renderList(): void {
+  function resetForm(): void {
+    editing = -1;
+    for (const control of controls.values())
+      control.value = control instanceof HTMLSelectElement ? (control.options[0]?.value ?? "") : "";
+    message.textContent = "";
+    setSubmitLabel();
+    renderRows();
+  }
+
+  function values(): Values {
+    const out: Values = {};
+    for (const [key, control] of controls) out[key] = control.value.replace(/\s+/g, " ").trim();
+    return out;
+  }
+
+  function submit(): void {
+    const v = values();
+    const nameControl = controls.get(name);
+    if (!v[name]) {
+      message.textContent = `Give the ${opts.noun} a name first.`;
+      nameControl?.focus();
+      return;
+    }
+    if (editing < 0 && items.length >= opts.max) {
+      message.textContent = `That's the limit of ${opts.max}. Remove one to add another.`;
+      return;
+    }
+    const clash = items.some(
+      (item, i) =>
+        i !== editing && (opts.read(item)[name] ?? "").toLowerCase() === (v[name] ?? "").toLowerCase(),
+    );
+    if (clash) {
+      message.textContent = `"${v[name]}" is already on your list.`;
+      nameControl?.focus();
+      return;
+    }
+    const made = opts.make(v);
+    if (!made) {
+      message.textContent = "That didn't look right. Check the fields and try again.";
+      return;
+    }
+    const wasEditing = editing >= 0;
+    items = wasEditing ? items.map((item, i) => (i === editing ? made : item)) : [...items, made];
+    opts.onChange(items);
+    opts.announce(`${wasEditing ? "Saved" : "Added"} ${v[name]}.`);
+    resetForm();
+    nameControl?.focus();
+  }
+
+  function edit(index: number): void {
+    const item = items[index];
+    if (item === undefined) return;
+    editing = index;
+    const v = opts.read(item);
+    for (const [key, control] of controls) control.value = v[key] ?? "";
+    message.textContent = "";
+    setSubmitLabel();
+    renderRows();
+    controls.get(name)?.focus();
+    controls.get(name)?.scrollIntoView({ block: "nearest" });
+  }
+
+  function remove(index: number): void {
+    const item = items[index];
+    if (item === undefined) return;
+    const label = opts.read(item)[name] ?? opts.noun;
+    items = items.filter((_, i) => i !== index);
+    if (editing === index) editing = -1;
+    else if (editing > index) editing -= 1;
+    opts.onChange(items);
+    opts.announce(`Removed ${label}.`);
+    if (editing < 0) resetForm();
+    else renderRows();
+    controls.get(name)?.focus();
+  }
+
+  function renderRows(): void {
     list.replaceChildren();
     for (const [index, item] of items.entries()) {
+      const label = opts.read(item)[name] ?? "";
+      const detail = opts.detail(item);
       list.appendChild(
         h(
           "li",
-          { class: "own-item" },
-          h("span", { class: "own-item__text", title: item }, item),
+          { class: `own-row${index === editing ? " is-editing" : ""}` },
           h(
-            "button",
-            {
-              type: "button",
-              class: "own-item__remove",
-              "aria-label": `Remove ${item}`,
-              onclick: () => remove(index),
-            },
-            icon("x"),
+            "span",
+            { class: "own-row__text" },
+            h("span", { class: "own-row__name" }, label),
+            detail ? h("span", { class: "own-row__detail" }, detail) : null,
+          ),
+          h(
+            "span",
+            { class: "own-row__actions" },
+            h(
+              "button",
+              {
+                type: "button",
+                class: "btn btn--quiet",
+                "aria-label": `Edit ${label}`,
+                onclick: () => edit(index),
+              },
+              "Edit",
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                class: "btn btn--quiet",
+                "aria-label": `Remove ${label}`,
+                onclick: () => remove(index),
+              },
+              "Remove",
+            ),
           ),
         ),
       );
     }
     list.hidden = items.length === 0;
-    setHelp();
   }
 
-  function add(): void {
-    const value = input.value.replace(/\s+/g, " ").trim();
-    if (!value) {
-      input.focus();
-      return;
-    }
-    if (items.length >= MAX_OWN_ITEMS) {
-      setHelp();
-      return;
-    }
-    if (items.some((item) => item.toLowerCase() === value.toLowerCase())) {
-      help.textContent = `"${value}" is already on the list.`;
-      return;
-    }
-    items = [...items, value];
-    input.value = "";
-    opts.onChange(items);
-    renderList();
-    opts.announce(`Added ${value}.`);
-    input.focus();
-  }
-
-  function remove(index: number): void {
-    const removed = items[index];
-    items = items.filter((_, i) => i !== index);
-    opts.onChange(items);
-    renderList();
-    if (removed) opts.announce(`Removed ${removed}.`);
-    input.focus();
-  }
-
-  renderList();
+  setSubmitLabel();
+  renderRows();
 
   return h(
     "div",
-    { class: "own" },
-    h("label", { class: "field__label", for: inputId }, opts.label),
-    h("div", { class: "own__form" }, input, addBtn),
-    help,
+    { class: "own-panel", role: "group", "aria-label": opts.title },
+    heading,
+    opts.intro ? h("p", { class: "own-panel__intro" }, opts.intro) : null,
     list,
+    h(
+      "div",
+      { class: "own-form" },
+      fieldEls,
+      message,
+      h("div", { class: "own-form__actions" }, submitBtn, cancelBtn),
+    ),
+  );
+}
+
+/** A checkbox drawn as a card, with a one-line explanation. */
+export function toggleCard(opts: {
+  label: string;
+  help: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}): HTMLElement {
+  const labelId = uid("toggle");
+  const helpId = uid("toggle-help");
+  const input = h("input", {
+    type: "checkbox",
+    checked: opts.checked,
+    "aria-labelledby": labelId,
+    "aria-describedby": helpId,
+    onchange: () => opts.onChange(input.checked),
+  });
+  return h(
+    "label",
+    { class: "toggle-card" },
+    input,
+    h("span", { class: "chip__box" }, icon("check")),
+    h(
+      "span",
+      { class: "check-row__text" },
+      h("span", { class: "check-row__label", id: labelId }, opts.label),
+      h("span", { class: "check-row__desc", id: helpId }, opts.help),
+    ),
   );
 }
 

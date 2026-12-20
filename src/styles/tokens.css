@@ -2,15 +2,15 @@
  * Design tokens. Every colour, font, size, radius and duration in the app
  * comes from here, so a theme change is a change to this one file.
  *
- * Palette: warm paper, green-black ink, one green for every signal.
- * Fonts: the system stack only. specstarter makes no network requests,
- * so there are no web fonts to download.
+ * Family look with the howtovibe course: Figtree, a near-black dark theme and
+ * a clean light one, hairline borders and 12 to 16px surfaces. specstarter's
+ * own colour is blue (#3b82f6); every shade of it is derived with color-mix.
+ * Fonts are self-hosted (public/fonts), so the app makes no network requests.
  */
 
 :root {
   color-scheme: light;
 
-  /* Spacing: a 4px base, roughly doubling */
   --space-3xs: 2px;
   --space-2xs: 4px;
   --space-xs: 8px;
@@ -18,41 +18,29 @@
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 40px;
-  --space-2xl: 64px;
 
-  /* Type scale: a 1.2 ratio from a 16px body */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
-  --text-lg: 1.2rem;
-  --text-xl: 1.44rem;
-  --text-2xl: 1.728rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
   --text-code: 0.8125rem;
 
-  --font-display:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-body:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono:
-    ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Code", "JetBrains Mono", Menlo, Consolas,
-    "Liberation Mono", monospace;
-  --tracking-display: -0.022em;
+  --font-body: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --tracking-display: -0.015em;
 
-  /* Motion: state changes only, never decoration */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms;
-  --dur-short: 220ms;
-  --dur-long: 420ms;
+  --dur-short: 200ms;
 
-  /* Layout */
-  --container: 1440px;
-  --gutter: 32px;
-  --header-h: 60px;
+  --header-h: 52px;
   --control-h: 40px;
   --hit: 44px;
+  --col-left: 440px;
 
-  --radius-sheet: 14px;
+  --radius-lg: 16px;
   --radius-card: 12px;
   --radius-input: 10px;
   --radius-pill: 999px;
@@ -61,109 +49,65 @@
   --z-sheet: 400;
   --z-toast: 500;
 
-  /* Brand mark colours, the same in both themes (they match assets/logo.svg) */
-  --brand-tile: oklch(20.5% 0.025 165);
-  --brand-rail: oklch(33% 0.017 170);
-  --brand-on: oklch(74% 0.13 158);
-  --brand-paper: oklch(97.5% 0.012 90);
-  --brand-dim: oklch(46% 0.018 160);
+  /* Identity colour */
+  --blue: #3b82f6;
 
-  /* Colour: light (the default) */
-  --color-paper: oklch(97.6% 0.011 88);
-  --color-paper-2: oklch(95.4% 0.016 120);
-  --color-paper-3: oklch(92.6% 0.024 140);
-  --color-surface: oklch(99.3% 0.005 95);
-  --color-ink: oklch(21% 0.025 170);
-  --color-ink-2: oklch(33% 0.02 170);
-  --color-muted: oklch(47% 0.024 165);
-  --color-rule: oklch(87% 0.02 140);
-  --color-rule-strong: oklch(78% 0.026 150);
+  /* Light (default) */
+  --color-paper: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-2: #f0f1f4;
+  --color-ink: #111216;
+  --color-ink-2: #2b2e36;
+  --color-muted: #596070;
+  --color-rule: #e1e3e8;
+  --color-rule-strong: #c3c7d0;
 
-  --color-accent: oklch(50% 0.13 160);
-  --color-accent-deep: oklch(42% 0.11 162);
-  --color-accent-soft: oklch(91% 0.065 160);
-  --color-accent-ink: oklch(99% 0.006 160);
-  --color-focus: oklch(45% 0.14 160);
-  --color-glint: oklch(100% 0 0 / 0.7);
+  --color-accent: var(--blue);
+  --color-accent-solid: color-mix(in oklab, var(--blue) 80%, black);
+  --color-accent-solid-hover: color-mix(in oklab, var(--blue) 68%, black);
+  --color-accent-ink: color-mix(in oklab, var(--blue) 78%, black);
+  --color-accent-soft: color-mix(in oklab, var(--blue) 9%, var(--color-surface));
+  --color-on-accent: #ffffff;
+  --color-focus: color-mix(in oklab, var(--blue) 88%, black);
+  --color-flash: color-mix(in oklab, var(--blue) 16%, transparent);
 
-  /* Pale plastic tints, one per step. Decoration, never a signal. */
-  --tint-1: oklch(91% 0.04 22);
-  --tint-2: oklch(92% 0.045 64);
-  --tint-3: oklch(94% 0.05 98);
-  --tint-4: oklch(91% 0.055 160);
-  --tint-5: oklch(91.5% 0.035 210);
-  --tint-6: oklch(90% 0.035 285);
+  --color-code-bg: color-mix(in oklab, var(--color-ink) 6%, var(--color-surface));
+  --color-code-muted: #6b7280;
+  --color-code-h: color-mix(in oklab, var(--blue) 78%, black);
+  --color-code-inline: #9a4a07;
 
-  /* The preview sheet and its Markdown tints */
-  --color-sheet: oklch(99.4% 0.006 95);
-  --color-code-ink: oklch(30% 0.02 170);
-  --color-code-muted: oklch(56% 0.02 165);
-  --color-code-h1: oklch(40% 0.12 160);
-  --color-code-h2: oklch(44% 0.11 172);
-  --color-code-h3: oklch(46% 0.09 200);
-  --color-code-strong: oklch(24% 0.03 170);
-  --color-code-inline: oklch(44% 0.1 60);
-  --color-code-inline-bg: oklch(95% 0.025 80);
+  --shadow-doc: 0 1px 2px rgb(16 18 24 / 0.05), 0 10px 30px -18px rgb(16 18 24 / 0.2);
+  --shadow-toast: 0 10px 30px -12px rgb(16 18 24 / 0.45);
+  --scrim: rgb(16 18 24 / 0.45);
 
-  --shadow-sheet: 0 1px 2px oklch(30% 0.03 165 / 0.08), 0 18px 40px -22px oklch(40% 0.08 165 / 0.32);
-  --shadow-key: 0 1px 0 oklch(30% 0.03 165 / 0.06), 0 2px 0 var(--color-rule);
-  --shadow-key-on: 0 1px 0 oklch(30% 0.03 165 / 0.06), 0 2px 0 var(--color-accent-deep);
-  --shadow-toast: 0 10px 30px -12px oklch(20% 0.03 165 / 0.45);
-  --scrim: oklch(20% 0.02 170 / 0.4);
+  --brand-tile: #101a2e;
+  --brand-rail: #2a3550;
+  --brand-paper: #f4f7fd;
+  --brand-dim: #50607f;
 }
 
-/* Dark: a night ground, the same green, mint for what is chosen */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: oklch(16% 0.01 170);
-  --color-paper-2: oklch(19.5% 0.012 170);
-  --color-paper-3: oklch(23% 0.016 168);
-  --color-surface: oklch(21% 0.012 170);
-  --color-ink: oklch(95% 0.01 150);
-  --color-ink-2: oklch(86% 0.012 150);
-  --color-muted: oklch(72% 0.018 160);
-  --color-rule: oklch(30% 0.014 168);
-  --color-rule-strong: oklch(40% 0.02 165);
+  --color-paper: #0b0c0e;
+  --color-surface: #131417;
+  --color-surface-2: #1b1c20;
+  --color-ink: #f1f2f4;
+  --color-ink-2: #d4d6dc;
+  --color-muted: #9da1ac;
+  --color-rule: #25262b;
+  --color-rule-strong: #3a3c43;
 
-  --color-accent: oklch(74% 0.13 160);
-  --color-accent-deep: oklch(64% 0.12 162);
-  --color-accent-soft: oklch(32% 0.06 162);
-  --color-accent-ink: oklch(18% 0.03 165);
-  --color-focus: oklch(80% 0.13 160);
-  --color-glint: oklch(100% 0 0 / 0.06);
+  --color-accent-ink: color-mix(in oklab, var(--blue) 72%, white);
+  --color-accent-soft: color-mix(in oklab, var(--blue) 14%, var(--color-surface));
+  --color-focus: color-mix(in oklab, var(--blue) 65%, white);
+  --color-flash: color-mix(in oklab, var(--blue) 26%, transparent);
 
-  --tint-1: oklch(30% 0.035 22);
-  --tint-2: oklch(30% 0.035 64);
-  --tint-3: oklch(31% 0.035 98);
-  --tint-4: oklch(30% 0.04 160);
-  --tint-5: oklch(30% 0.03 210);
-  --tint-6: oklch(30% 0.035 285);
+  --color-code-bg: color-mix(in oklab, white 7%, var(--color-surface));
+  --color-code-muted: #8b909c;
+  --color-code-h: color-mix(in oklab, var(--blue) 70%, white);
+  --color-code-inline: #f0b072;
 
-  --color-sheet: oklch(19% 0.012 170);
-  --color-code-ink: oklch(88% 0.012 150);
-  --color-code-muted: oklch(64% 0.018 160);
-  --color-code-h1: oklch(80% 0.13 160);
-  --color-code-h2: oklch(80% 0.1 175);
-  --color-code-h3: oklch(80% 0.08 205);
-  --color-code-strong: oklch(96% 0.01 150);
-  --color-code-inline: oklch(84% 0.09 75);
-  --color-code-inline-bg: oklch(25% 0.02 90);
-
-  --shadow-sheet: 0 1px 2px oklch(0% 0 0 / 0.3), 0 18px 40px -22px oklch(0% 0 0 / 0.6);
-  --shadow-key: 0 2px 0 oklch(12% 0.01 170);
-  --shadow-key-on: 0 2px 0 var(--color-accent-deep);
-  --shadow-toast: 0 10px 30px -12px oklch(0% 0 0 / 0.7);
-  --scrim: oklch(8% 0.01 170 / 0.6);
-}
-
-@media (max-width: 60rem) {
-  :root {
-    --gutter: 20px;
-  }
-}
-
-@media (max-width: 40rem) {
-  :root {
-    --gutter: 16px;
-  }
+  --shadow-doc: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 34px -18px rgb(0 0 0 / 0.7);
+  --shadow-toast: 0 10px 30px -12px rgb(0 0 0 / 0.8);
+  --scrim: rgb(0 0 0 / 0.6);
 }

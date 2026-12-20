@@ -84,6 +84,6 @@ export const ACCOUNT_MODES: (Option & { id: AccountModeId })[] = [
     id: "roles",
     label: "Several roles",
     description:
-      "Different kinds of users (for example admin and member, or buyer and seller). Define each role and what it can do in the plan, and enforce roles on the server, not just by hiding buttons.",
+      "Different kinds of users (for example admin and member, or buyer and seller). Define each role and what it can do before you build, and enforce roles on the server, not just by hiding buttons.",
   },
 ];

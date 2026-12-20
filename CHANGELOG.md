@@ -4,7 +4,31 @@ All notable changes to specstarter are written down here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-21
+
+A redesign of the app and a rewrite of the spec to follow the [howtovibe](https://abdullahafaq.github.io/howtovibe/) course.
+
+### Changed
+
+- New layout: a step list that summarises your answers, a question panel, and a live spec document with a Document and Markdown toggle. The finish screen, "Your spec is ready", has copy, downloads and how to use the spec.
+- The last step is now called **Not now** (it was "Not building").
+- The spec follows the course. **How to work** is a loop: ask up to 5 questions, list the files you will touch and wait for an OK, make the smallest change, run the checks, review the diff and stop, keep `TODO.md`, and stop if the same error comes back twice. One task per session.
+- New **Build plan** section (not for Lovable and Bolt): numbered tasks, each small enough for its own session with a checkable "Done when". It runs project setup (T1), a walking skeleton (T2), one task per page, a security pass with `npx vibepatrol`, and deploy.
+- Coding-agent targets save the spec as `SPEC.md` in the repo, with a short `CLAUDE.md` or `AGENTS.md` pointing to it. `PLAN.md` is gone: the Build plan replaces it.
+- The Pages table shows only who can see each page for those targets, and the Definition of done no longer repeats the Build plan.
+- **Download AGENTS.md** is now a short standing-rules file (under 60 lines). Pages, data and the build plan stay in `SPEC.md`.
+- Cursor is now labelled **Grok Build**. Its id is still `cursor`, so saved choices and share links keep working.
+- Stacks have a `commands` field with default run, lint, typecheck, test and build commands.
+
+### Added
+
+- Add your own pages (what each does and who can see it), data (what each stores) and not-now items (with a note). They feed the Pages table, Build plan, Data model and Out of scope.
+- "Ask the AI to suggest what I'm missing" for pages and data, and "Show all" for the full catalogue.
+- Stack options: "Pick for me", "Choose my own" (a tool for each of the five parts) and preset stacks.
+- A **Codex** target that saves `SPEC.md` and a short `AGENTS.md`, and plans before code.
+- More pages (search results, checkout summary, notifications inbox, team and invites, help and FAQ) and data (message, notification, team or workspace, invite, payment record placeholder).
+- `allOptions` in `src/data` and editing helpers in `src/state.ts` (`addCustomPage`, `addCustomEntity`, `addCustomNote`, `setCustomStackPart` and their `remove` counterparts).
+- Share links are now version 2. Version 1 links and old saved state still load.
 
 ## [0.1.0] - 2026-12-20
 
@@ -24,5 +48,5 @@ The first release.
 - Docs: [CUSTOMISING.md](docs/CUSTOMISING.md) for adding app types, pages, data and stacks, and [PROMPT-DESIGN.md](docs/PROMPT-DESIGN.md) for why the prompt is built the way it is.
 - CI (lint, typecheck, test and build) and automatic deploys to GitHub Pages.
 
-[Unreleased]: https://github.com/abdullahafaq/specstarter/compare/v0.1.0...HEAD
+[0.2.0]: https://github.com/abdullahafaq/specstarter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/abdullahafaq/specstarter/releases/tag/v0.1.0

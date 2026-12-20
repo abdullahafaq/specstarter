@@ -1,6 +1,6 @@
 # Customising specstarter
 
-Everything you can pick in the wizard (app types, audiences, pages, data, stacks and the "not building" list) is plain data in `src/data/`. You don't need to touch the UI or the generator to add an option. Add one object to an array, run the tests, and it shows up in the wizard and in the prompt.
+Everything you can pick in the wizard (app types, audiences, pages, data, stacks and the "not now" list) is plain data in `src/data/`. You don't need to touch the UI or the generator to add an option. Add one object to an array, run the tests, and it shows up in the wizard and in the prompt.
 
 This guide covers the common cases. If something here doesn't match the code, the code wins, and I'd be grateful for an issue.
 
@@ -13,7 +13,7 @@ This guide covers the common cases. If something here doesn't match the code, th
 | `src/data/pages.ts` | `PAGES` | 3. Pages |
 | `src/data/entities.ts` | `ENTITIES` | 4. Data |
 | `src/data/stacks.ts` | `STACKS` | 5. Stack |
-| `src/data/notBuild.ts` | `NOT_BUILD` | 6. Not building |
+| `src/data/notBuild.ts` | `NOT_BUILD` | 6. Not now |
 | `src/data/types.ts` | The TypeScript shapes for all of the above | |
 | `src/data/index.ts` | Re-exports everything, plus lookups like `getPage(id)` | |
 
@@ -65,9 +65,9 @@ What each field does:
 | `accountMode` | The account model that usually fits: `"none"`, `"single"` or `"roles"`. |
 | `suggestedPages` | Page ids ticked by default on step 3. |
 | `suggestedEntities` | Entity ids ticked by default on step 4. |
-| `suggestedNotBuild` | "Not building" ids ticked by default on step 6. |
+| `suggestedNotBuild` | "Not now" ids ticked by default on step 6. |
 | `recommendedStack` | The stack id selected by default on step 5. |
-| `testFocus` | Finishes the sentence "Write tests for the core logic: ...". Name the logic that's easiest to get wrong. |
+| `testFocus` | Finishes the sentence "the tests cover ..." in the definition of done. Name the logic that's easiest to get wrong. |
 | `extraRules` | Non-negotiables that only make sense for this kind of app. Write them as firm instructions. Can be empty. |
 
 Suggestions should be the **sensible default, not the maximum**. A beginner who keeps every tick should still end up with a v1 they can finish.
@@ -139,6 +139,7 @@ Open `src/data/stacks.ts` and add an object to `STACKS`. Keep it boring: popular
   beginnerFriendly: true,
   hasBackend: true,
   hasDatabase: true,
+  commands: { run: "npm run dev", lint: "npm run lint", typecheck: "npm run typecheck", test: "npm test", build: "npm run build" },
   accessControl: "Turn on Row Level Security for every table, with policies so people can only read and change their own rows.",
 },
 ```
@@ -150,11 +151,12 @@ Open `src/data/stacks.ts` and add an object to `STACKS`. Keep it boring: popular
 | `beginnerFriendly` | Whether it suits someone on their first project. |
 | `hasBackend` | `true` when there's server code you write or control. Turns on the "validate input on the server" rule. |
 | `hasDatabase` | `true` when there's a real database (not files or browser storage). Turns on the "never build SQL by joining strings" rule. |
+| `commands` | Default commands for `run`, `lint`, `typecheck`, `test` and `build`. They go into the Commands table of the downloaded `AGENTS.md`, marked "update these if they differ". Leave one out if the stack has no such step. Use `{}` only for `pick-for-me`. |
 | `accessControl` | How per-user access is enforced on this stack, in one firm sentence. It goes into the non-negotiables whenever the app has accounts and stores data. |
 
 The `pick-for-me` stack is special: instead of a table of parts, the generator tells the AI to choose the most boring option that fits, justify it in three lines and wait for approval. If an app type is picked, it also names that app type's `recommendedStack` as a sensible default. Don't remove it.
 
-## Add a "not building" item or an audience
+## Add a "not now" item or an audience
 
 Both use the simple `Option` shape: `id`, `label` and `description`.
 
@@ -180,3 +182,23 @@ npm run dev
 `npm test` includes tests for the data files. Then open the dev server, pick your new app type, click through all six steps and read the prompt on the right. If you wouldn't be happy pasting it into an AI tool yourself, keep editing.
 
 When you're happy, open a pull request. Including a copy of the generated prompt in the description makes it much quicker to review.
+
+The `custom` stack ("Choose my own", id `CUSTOM_STACK_ID`) is also special: its `parts` are placeholders. The generator replaces them with the five tools the user typed (an empty part becomes "Your choice: suggest one and ask me"), and its `commands` are generic defaults the user is told to update. Don't remove it.
+
+## Show every page or data type, not just the suggested ones
+
+`optionsFor(PAGES, appTypeId, selected)` only returns the options that apply to the picked app type, plus anything already ticked. To list everything, use `allOptions(PAGES)` or `allOptions(ENTITIES)` from `src/data` (catalogue order, all app types). `appliesTo` still tells you which ones are suggested for the current app type.
+
+## Things people add themselves
+
+The wizard state keeps these next to the catalogue ids. They are validated and capped in `src/state.ts` (`LIMITS.customItem` for names, `LIMITS.customDetail` for descriptions, fields, notes and custom stack parts, `LIMITS.customItems` for how many):
+
+| State field | Shape |
+|---|---|
+| `customPages` | `{ name, does, access }`, with access one of `everyone`, `signed-in`, `admin` |
+| `customEntities` | `{ name, fields }`, where fields is free text |
+| `customNotBuild` | `{ name, note }` |
+| `customStack` | `{ frontend, backend, database, auth, hosting }`, used when `stack` is `custom` |
+| `suggestPages`, `suggestData` | Booleans: ask the AI to suggest what was missed |
+
+Helpers: `addCustomPage`, `removeCustomPage`, `addCustomEntity`, `removeCustomEntity`, `addCustomNote`, `removeCustomNote` and `setCustomStackPart`. They return a new state and ignore empty or duplicate names. Share links are version 2; version 1 links (custom items as plain strings) still decode, and the saved-state key is unchanged.

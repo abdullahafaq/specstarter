@@ -13,7 +13,8 @@ body:
       label: Which tool did you paste it into?
       options:
         - Claude Code
-        - Cursor
+        - Codex
+        - Grok Build
         - Lovable
         - Bolt
         - Claude, ChatGPT or another chat app

@@ -3,6 +3,9 @@ import type { StackOption } from "./types";
 /** The stack that tells the AI to choose for you. Kept as a constant because the generator treats it specially. */
 export const PICK_FOR_ME_ID = "pick-for-me";
 
+/** The stack where the user types their own tool for each part. Kept as a constant because the generator treats it specially. */
+export const CUSTOM_STACK_ID = "custom";
+
 const RLS =
   "Turn on Row Level Security for every table, with policies so people can only read and change the rows they're allowed to. The browser can reach the database directly, so this is the real security boundary.";
 
@@ -28,6 +31,7 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: true,
     hasDatabase: true,
+    commands: {},
     accessControl:
       "Enforce access on the server (or with database row-level security) for every read and write, so people can only see and change what they're allowed to.",
   },
@@ -47,6 +51,13 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: true,
     hasDatabase: true,
+    commands: {
+      run: "npm run dev",
+      lint: "npm run lint",
+      typecheck: "npm run typecheck",
+      test: "npm test",
+      build: "npm run build",
+    },
     accessControl: RLS,
   },
   {
@@ -65,6 +76,13 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: true,
     hasDatabase: true,
+    commands: {
+      run: "npm run dev",
+      lint: "npm run lint",
+      typecheck: "npm run typecheck",
+      test: "npm test",
+      build: "npm run build",
+    },
     accessControl: RLS,
   },
   {
@@ -83,6 +101,7 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: false,
     hasDatabase: false,
+    commands: { run: "npm run dev", typecheck: "npx astro check", build: "npm run build" },
     accessControl:
       "There are no accounts, so keep every page public and keep anything private out of the repo.",
   },
@@ -102,6 +121,7 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: false,
     hasDatabase: false,
+    commands: { run: "npx serve ." },
     accessControl:
       "There are no accounts and no server, so never store anything private and never ship a secret key.",
   },
@@ -121,6 +141,13 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: false,
     hasDatabase: false,
+    commands: {
+      run: "npm run dev",
+      lint: "npm run lint",
+      typecheck: "npm run typecheck",
+      test: "npm test",
+      build: "npm run build",
+    },
     accessControl: "Data never leaves the device, so there's no server-side access to enforce.",
   },
   {
@@ -139,6 +166,13 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: true,
     hasDatabase: true,
+    commands: {
+      run: "npm run dev",
+      lint: "npm run lint",
+      typecheck: "npm run typecheck",
+      test: "npm test",
+      build: "npm run build",
+    },
     accessControl: RLS,
   },
   {
@@ -157,6 +191,12 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: true,
     hasDatabase: true,
+    commands: {
+      run: "npx expo start",
+      lint: "npx expo lint",
+      typecheck: "npx tsc --noEmit",
+      test: "npm test",
+    },
     accessControl: RLS,
   },
   {
@@ -175,6 +215,7 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: false,
     hasDatabase: false,
+    commands: { run: "npm run dev", typecheck: "npx tsc --noEmit", test: "npm test", build: "npm run build" },
     accessControl: "There's no server, so request only the permissions you need and never ship a secret key.",
   },
   {
@@ -193,6 +234,13 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: false,
     hasDatabase: false,
+    commands: {
+      run: "npm run dev",
+      lint: "npm run lint",
+      typecheck: "npm run typecheck",
+      test: "npm test",
+      build: "npm run build",
+    },
     accessControl: "There's no server, so treat every score as untrusted and never ship a secret key.",
   },
   {
@@ -211,6 +259,7 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: true,
     hasDatabase: true,
+    commands: { run: "streamlit run app.py", lint: "ruff check .", test: "pytest" },
     accessControl:
       "Keep secrets in Streamlit's secrets settings, never in the code, and don't show one person's data to another.",
   },
@@ -231,6 +280,7 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: true,
     hasDatabase: true,
+    commands: { run: "python manage.py runserver", lint: "ruff check .", test: "python manage.py test" },
     accessControl:
       "Check permissions in every view: use login_required, filter every queryset by the signed-in user (or their role), and never trust an id from the URL on its own.",
   },
@@ -250,6 +300,12 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: true,
     hasBackend: true,
     hasDatabase: true,
+    commands: {
+      run: "uvicorn app.main:app --reload",
+      lint: "ruff check .",
+      typecheck: "mypy .",
+      test: "pytest",
+    },
     accessControl:
       "Check the API key on every request with a shared dependency, and filter every query by the key's owner.",
   },
@@ -269,6 +325,12 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: false,
     hasBackend: true,
     hasDatabase: true,
+    commands: {
+      run: "php artisan serve",
+      lint: "./vendor/bin/pint --test",
+      test: "php artisan test",
+      build: "npm run build",
+    },
     accessControl:
       "Use policies and middleware for every route, and scope every query to the signed-in user (or their role).",
   },
@@ -288,6 +350,7 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: false,
     hasBackend: true,
     hasDatabase: true,
+    commands: { run: "bin/rails server", lint: "bin/rubocop", test: "bin/rails test" },
     accessControl:
       "Check authorisation in every controller action, and load records through the signed-in user (current_user.items.find) so nobody can reach someone else's rows by changing an id.",
   },
@@ -307,7 +370,39 @@ export const STACKS: StackOption[] = [
     beginnerFriendly: false,
     hasBackend: true,
     hasDatabase: true,
+    commands: {
+      run: "npm run dev",
+      typecheck: "npx tsc --noEmit",
+      test: "npm test",
+      build: "npx wrangler deploy --dry-run",
+    },
     accessControl:
       "Check the API key in middleware on every route, and filter every query by the key's owner.",
+  },
+  {
+    id: CUSTOM_STACK_ID,
+    label: "Choose my own",
+    summary: "Type your own tools for each part.",
+    parts: {
+      frontend: "Your choice",
+      backend: "Your choice",
+      database: "Your choice",
+      auth: "Your choice",
+      hosting: "Your choice",
+    },
+    goodFor: "When your course, team or client already requires specific tools, or you know what you want.",
+    notFor: "When you don't know yet. Use Pick for me and the AI will propose one for you to approve.",
+    beginnerFriendly: false,
+    hasBackend: true,
+    hasDatabase: true,
+    commands: {
+      run: "npm run dev",
+      lint: "npm run lint",
+      typecheck: "npm run typecheck",
+      test: "npm test",
+      build: "npm run build",
+    },
+    accessControl:
+      "Enforce access on the server (or with database row-level security) for every read and write, so people can only see and change what they're allowed to.",
   },
 ];

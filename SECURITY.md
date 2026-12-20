@@ -31,7 +31,7 @@ Things that are better as a normal [issue](https://github.com/abdullahafaq/specs
 
 | Version | Supported |
 |---|---|
-| 0.1.x | Yes |
+| 0.2.x | Yes |
 
 Only the latest version gets fixes. The live site at [abdullahafaq.github.io/specstarter](https://abdullahafaq.github.io/specstarter/) always runs the latest `main`.
 
