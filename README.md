@@ -2,8 +2,6 @@
   <img src="assets/logo.svg" alt="specstarter" width="420">
 </p>
 
-<h1 align="center">specstarter</h1>
-
 <p align="center">
   <strong>Turn a vague app idea into a build spec your AI coding tool can follow.</strong><br>
   A free, in-browser spec builder for Claude Code, Codex, Grok Build, Lovable, Bolt or any AI tool. No AI, no account, no server.
@@ -20,10 +18,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/abdullahafaq/specstarter/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/abdullahafaq/specstarter/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=0C1C16&logo=githubactions&logoColor=white"></a>
-  <a href="https://github.com/abdullahafaq/specstarter/actions/workflows/deploy.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/abdullahafaq/specstarter/deploy.yml?branch=main&style=for-the-badge&label=deploy&labelColor=0C1C16&logo=github&logoColor=white"></a>
-  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-53C48E?style=for-the-badge&labelColor=0C1C16"></a>
-  <a href="#privacy"><img alt="No AI, no API key" src="https://img.shields.io/badge/no%20AI%20%C2%B7%20no%20API%20key-53C48E?style=for-the-badge&labelColor=0C1C16"></a>
+  <a href="https://github.com/abdullahafaq/specstarter/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/abdullahafaq/specstarter/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=101A2E&logo=githubactions&logoColor=white"></a>
+  <a href="https://github.com/abdullahafaq/specstarter/actions/workflows/deploy.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/abdullahafaq/specstarter/deploy.yml?branch=main&style=for-the-badge&label=deploy&labelColor=101A2E&logo=github&logoColor=white"></a>
+  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-3B82F6?style=for-the-badge&labelColor=101A2E"></a>
+  <a href="#privacy"><img alt="No AI, no API key" src="https://img.shields.io/badge/no%20AI%20%C2%B7%20no%20API%20key-3B82F6?style=for-the-badge&labelColor=101A2E"></a>
 </p>
 
 ---
