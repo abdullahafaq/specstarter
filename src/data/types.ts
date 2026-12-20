@@ -59,6 +59,8 @@ export interface AppType {
   testFocus: string;
   /** Extra non-negotiables that only make sense for this kind of app. */
   extraRules: string[];
+  /** True when an admin creates every account, so pages must not describe public sign-up. */
+  inviteOnly?: boolean;
 }
 
 /** Who can open a page. Turned into words ("Everyone", "Signed-in users", ...) using the account model. */
@@ -75,6 +77,10 @@ export interface PageOption {
   access: PageAccess;
   /** One short, observable check, written to follow "Done when:". Under about 20 words, plain English. */
   doneWhen: string;
+  /** Replaces `doneWhen` when the app has no accounts, so a check never mentions signing in. */
+  doneWhenNoAccounts?: string;
+  /** Replaces `purpose` and `doneWhen` when an admin creates every account (no public sign-up). */
+  inviteOnly?: { purpose: string; doneWhen: string };
   appliesTo: AppliesTo;
 }
 

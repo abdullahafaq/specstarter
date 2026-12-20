@@ -4,6 +4,32 @@ All notable changes to specstarter are written down here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-12-21
+
+Fixes from a second audit of the app and the docs.
+
+### Fixed
+
+- **Download SPEC.md.** Coding targets now download the spec as `SPEC.md`, the name the spec, `AGENTS.md` and groundwork all expect. It used to save `spec.md` or `<project>-spec.md`, which breaks on case-sensitive systems. Lovable and Bolt specs never mention `SPEC.md`, so they keep `<project>-spec.md`.
+- Switching the "Written for" target on the finish screen now updates "How to use it" straight away.
+- A custom page saved as "Admins only" no longer turns public when you edit it after switching to one kind of user. It falls back to signed-in users, never everyone.
+- A custom stack with no hosting no longer produces "deploy it to Your choice: suggest one and ask me." It now says "a host you suggest and I approve".
+- Preset contradictions: Personal tool's Dashboard check no longer asks for sign-in when there are no accounts; the API app type no longer ticks "Public API and integrations" as out of scope; the Internal tool's sign-in page no longer says "I can sign up" when only an admin creates accounts.
+- The AGENTS.md download is hidden for Lovable and Bolt, whose specs don't use it.
+- The project name help no longer says it names the downloaded file.
+
+### Added
+
+- A "Written for" picker on the finish screen, for phones, where the one in the spec panel is hidden in a sheet.
+- A one-line optional groundwork handoff on the finish screen for coding targets, and a howtovibe link in the footer.
+- Optional `doneWhenNoAccounts` and `inviteOnly` wording on pages, and `inviteOnly` on app types.
+- Tests for the download filename, every preset's consistency, and the finish screen (jsdom).
+
+### Docs
+
+- `docs/CUSTOMISING.md` now lists the required `doneWhen` field for pages.
+- The README and `docs/PROMPT-DESIGN.md` describe the current Claude Code output: `AGENTS.md` plus a `CLAUDE.md` that starts with `@AGENTS.md`.
+
 ## [0.2.1] - 2026-12-21
 
 Fixes from an audit of the generated spec and the docs.
@@ -65,6 +91,7 @@ The first release.
 - Docs: [CUSTOMISING.md](docs/CUSTOMISING.md) for adding app types, pages, data and stacks, and [PROMPT-DESIGN.md](docs/PROMPT-DESIGN.md) for why the prompt is built the way it is.
 - CI (lint, typecheck, test and build) and automatic deploys to GitHub Pages.
 
+[0.2.2]: https://github.com/abdullahafaq/specstarter/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/abdullahafaq/specstarter/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/abdullahafaq/specstarter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/abdullahafaq/specstarter/releases/tag/v0.1.0

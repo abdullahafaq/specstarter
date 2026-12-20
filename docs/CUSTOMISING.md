@@ -68,6 +68,7 @@ What each field does:
 | `suggestedNotBuild` | "Not now" ids ticked by default on step 6. |
 | `recommendedStack` | The stack id selected by default on step 5. |
 | `testFocus` | Finishes the sentence "the tests cover ..." in the definition of done. Name the logic that's easiest to get wrong. |
+| `inviteOnly` | Optional. `true` when an admin creates every account, so the sign-in page is worded without public sign-up. |
 | `extraRules` | Non-negotiables that only make sense for this kind of app. Write them as firm instructions. Can be empty. |
 
 Suggestions should be the **sensible default, not the maximum**. A beginner who keeps every tick should still end up with a v1 they can finish.
@@ -84,6 +85,7 @@ Open `src/data/pages.ts` and add an object to `PAGES`. The order of the array is
   label: "Streaks",
   purpose: "Shows the current and longest streak for each habit, and the last 30 days at a glance.",
   access: "signed-in",
+  doneWhen: "completing a habit three days running shows a streak of 3, and a missed day resets it",
   appliesTo: ["habit-tracker"],
 },
 ```
@@ -92,6 +94,9 @@ Open `src/data/pages.ts` and add an object to `PAGES`. The order of the array is
 |---|---|
 | `purpose` | What the page is for. It's also used as the page's line in the "Definition of done" checklist, so write it as an outcome ("Shows ...", "Lets people ..."). |
 | `access` | `"public"`, `"signed-in"` or `"admin"`. Turned into words like "Everyone" or "Signed-in users" depending on the account model. |
+| `doneWhen` | Required. One short check you can verify by clicking, written to follow "Done when:" (under about 20 words). It becomes the "Done when" of the page's build task. |
+| `doneWhenNoAccounts` | Optional. Replaces `doneWhen` when the app has no accounts. Add it when the check mentions signing in or "my own" data. |
+| `inviteOnly` | Optional `{ purpose, doneWhen }` that replaces both for app types marked `inviteOnly: true`, where an admin creates every account. Add it when the page talks about signing up. |
 | `appliesTo` | App type ids, or `"all"`. |
 
 ## Add a data entity

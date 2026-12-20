@@ -140,12 +140,13 @@ export function createPreview(target: Target, handlers: PreviewHandlers): Previe
       icon(iconName),
       h("span", { class: "btn__label", "aria-hidden": "true" }, label),
     );
+  const agentsButton = secondary("AGENTS.md", "fileText", handlers.onDownloadAgents);
   const downloadSpec = secondary("Download .md", "download", handlers.onDownloadSpec);
   const actions = h(
     "div",
     { class: "preview__actions" },
     downloadSpec,
-    secondary("AGENTS.md", "fileText", handlers.onDownloadAgents),
+    agentsButton,
     secondary("Share link", "link", handlers.onShare),
   );
 
@@ -194,6 +195,8 @@ export function createPreview(target: Target, handlers: PreviewHandlers): Previe
   function setTarget(next: Target): void {
     select.value = next;
     note.textContent = TARGETS.find((t) => t.id === next)?.description ?? "";
+    // Lovable and Bolt specs don't use an AGENTS.md, so don't offer one.
+    agentsButton.hidden = next === "lovable" || next === "bolt";
   }
 
   function setView(next: View): void {

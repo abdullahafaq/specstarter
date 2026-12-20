@@ -230,7 +230,17 @@ function stripEnd(text: string): string {
 
 /** Plain words for the stack's hosting, for "deployed to ...". */
 function deployTarget(ctx: Context): string {
-  return ctx.pickForMe ? "the host you chose" : ctx.stack.parts.hosting;
+  if (ctx.pickForMe) return "the host you chose";
+  if (ctx.stack.parts.hosting === CUSTOM_PART_FALLBACK) return "a host you suggest and I approve";
+  return ctx.stack.parts.hosting;
+}
+
+/** A page's purpose and check, worded for the account model (no accounts, or invite-only). */
+function pageText(page: PageOption, ctx: Context): { purpose: string; doneWhen: string } {
+  if (ctx.appType?.inviteOnly && ctx.hasAccounts && page.inviteOnly) return page.inviteOnly;
+  if (!ctx.hasAccounts && page.doneWhenNoAccounts)
+    return { purpose: page.purpose, doneWhen: page.doneWhenNoAccounts };
+  return { purpose: page.purpose, doneWhen: page.doneWhen };
 }
 
 function hasPages(ctx: Context): boolean {
@@ -291,7 +301,7 @@ function pagesSection(ctx: Context): string | null {
   const withPurpose = !hasBuildPlan(ctx);
   const rows = ctx.pages.map((page) => {
     const cells = [escapeCell(page.label)];
-    if (withPurpose) cells.push(escapeCell(page.purpose));
+    if (withPurpose) cells.push(escapeCell(pageText(page, ctx).purpose));
     cells.push(whoCanSee(page.access, ctx.accountMode));
     return cells;
   });
@@ -433,7 +443,8 @@ function skeletonTask(ctx: Context): { build: string; done: string } {
   }
   if (ctx.platform === "api")
     proves = "call one real endpoint that reads from the database and see the health check return 200";
-  else if (ctx.hasAccounts && data) proves = "sign up, sign in, save one record and read it back";
+  else if (ctx.hasAccounts && data)
+    proves = `${ctx.appType?.inviteOnly ? "sign in as the first admin" : "sign up, sign in"}, save one record and read it back`;
   else if (data) proves = "save one record and read it back";
   else proves = `see one real ${pageWord(ctx).one} with real content`;
 
@@ -522,7 +533,8 @@ function buildPlanSection(ctx: Context): string | null {
   );
 
   for (const page of ctx.pages) {
-    add(page.label, page.purpose, `${page.doneWhen}.`);
+    const text = pageText(page, ctx);
+    add(page.label, text.purpose, `${text.doneWhen}.`);
   }
   if (ctx.platform === "api") {
     const resources = [
@@ -672,7 +684,7 @@ function doneItems(ctx: Context): string[] {
     items.push(`Lint, typecheck and tests pass, and the tests cover ${testFocus(ctx)}.`);
     items.push(platformDone(ctx));
   } else {
-    for (const page of ctx.pages) items.push(`**${page.label}**: ${page.purpose}`);
+    for (const page of ctx.pages) items.push(`**${page.label}**: ${pageText(page, ctx).purpose}`);
     for (const custom of ctx.customPages)
       items.push(
         custom.does

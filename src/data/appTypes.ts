@@ -166,6 +166,7 @@ export const APP_TYPES: AppType[] = [
     noun: "an internal tool for a small team",
     platform: "web",
     accountMode: "roles",
+    inviteOnly: true,
     suggestedPages: [
       "sign-in",
       "dashboard",
@@ -299,7 +300,7 @@ export const APP_TYPES: AppType[] = [
     accountMode: "single",
     suggestedPages: ["api-docs", "health"],
     suggestedEntities: ["api-key", "item", "usage"],
-    suggestedNotBuild: ["frontend", "admin", "payments", "realtime", "public-api", "ai-features"],
+    suggestedNotBuild: ["frontend", "admin", "payments", "realtime", "ai-features"],
     recommendedStack: "fastapi-postgres",
     testFocus: "every endpoint's success and error responses, authentication and input validation",
     extraRules: [

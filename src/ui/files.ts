@@ -40,6 +40,17 @@ export function downloadText(filename: string, value: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * The name a downloaded spec gets. Coding targets save it as SPEC.md, which is what the spec, AGENTS.md
+ * and groundwork all expect. Lovable and Bolt specs never mention SPEC.md (you paste them), so those keep
+ * a name taken from the project.
+ */
+export function specFilename(target: string, projectName: string): string {
+  if (target !== "lovable" && target !== "bolt") return "SPEC.md";
+  const slug = slugify(projectName);
+  return slug ? `${slug}-spec.md` : "spec.md";
+}
+
 /** Turns a project name into a safe file name: "My Cool App!" becomes "my-cool-app". Empty if nothing usable is left. */
 export function slugify(value: string): string {
   return value

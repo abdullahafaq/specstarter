@@ -27,6 +27,7 @@ import {
   type CustomNote,
   type CustomPage,
   type CustomStack,
+  defaultCustomAccess,
   LIMITS,
   type SpecState,
 } from "../state";
@@ -171,7 +172,7 @@ export const STEPS: StepDef[] = [
           { class: "step__group" },
           textField({
             label: "Project name",
-            help: "Optional. It titles the spec and names the file you download.",
+            help: "Optional. It titles the spec.",
             name: "project-name",
             maxLength: LIMITS.projectName,
             value: ctx.state.projectName,
@@ -299,7 +300,7 @@ export const STEPS: StepDef[] = [
           make: (v) => {
             const access = accessOptions.some((o) => o.value === v.access)
               ? (v.access as CustomAccess)
-              : "everyone";
+              : defaultCustomAccess(mode);
             return { name: v.name ?? "", does: v.does ?? "", access };
           },
           detail: (page) =>

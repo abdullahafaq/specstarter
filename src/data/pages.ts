@@ -40,6 +40,10 @@ export const PAGES: PageOption[] = [
     purpose: "Create an account, sign in, sign out and reset a forgotten password.",
     access: "public",
     doneWhen: "I can sign up, sign out, sign in again, and a wrong password shows an error",
+    inviteOnly: {
+      purpose: "Sign in with an account an admin created, sign out and reset a forgotten password.",
+      doneWhen: "I can sign in with an account an admin made, sign out, and a wrong password shows an error",
+    },
     appliesTo: ["web-app", "marketplace", "social", "internal-tool", "ai-app", "mobile-app"],
   },
 
@@ -50,6 +54,8 @@ export const PAGES: PageOption[] = [
     purpose: "The first screen after opening or signing in: a summary of my stuff and the main action.",
     access: "signed-in",
     doneWhen: "a signed-out visitor is sent to sign in, and a signed-in user sees only their own summary",
+    doneWhenNoAccounts:
+      "it shows a summary of what I've saved, and with nothing saved yet it shows an empty state",
     appliesTo: ["web-app", "internal-tool", "mobile-app", "personal-tool"],
   },
   {

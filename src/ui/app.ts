@@ -23,7 +23,7 @@ import {
 } from "../state";
 import { h, prefersReducedMotion } from "./dom";
 import { createFeedback } from "./feedback";
-import { copyText, downloadText, slugify } from "./files";
+import { copyText, downloadText, specFilename } from "./files";
 import { countWords } from "./highlight";
 import { icon } from "./icons";
 import { createPreview } from "./preview";
@@ -126,6 +126,7 @@ export function mountApp(main: HTMLElement): void {
       h(
         "div",
         { class: "quiet-row__links" },
+        h("a", { href: "https://howtovibe.iabd.dev", rel: "noopener" }, "howtovibe"),
         h("a", { href: "https://github.com/abdullahafaq/groundwork", rel: "noopener" }, "groundwork"),
         h("a", { href: "https://github.com/abdullahafaq/vibepatrol", rel: "noopener" }, "vibepatrol"),
       ),
@@ -134,12 +135,7 @@ export function mountApp(main: HTMLElement): void {
 
   // ---- Preview ----
   const preview = createPreview(target, {
-    onTarget: (next) => {
-      target = next;
-      writeTarget(next);
-      preview.setTarget(next);
-      schedulePreview(false);
-    },
+    onTarget: (next) => changeTarget(next),
     onCopy: () => void copySpec(),
     onDownloadSpec: () => downloadSpec(),
     onDownloadAgents: () => downloadAgents(),
@@ -179,11 +175,6 @@ export function mountApp(main: HTMLElement): void {
   document.body.append(mobileBar, scrim);
 
   // ---- Rendering ----
-
-  function specFilename(): string {
-    const slug = slugify(state.projectName);
-    return slug ? `${slug}-spec.md` : "spec.md";
-  }
 
   function isAnswered(i: number): boolean {
     const step = STEPS[i];
@@ -277,18 +268,18 @@ export function mountApp(main: HTMLElement): void {
       icon("copy"),
       copyLabel,
     );
-    const steps =
-      target === "lovable" || target === "bolt"
-        ? [
-            `Start a new project in ${target === "lovable" ? "Lovable" : "Bolt"}.`,
-            "Paste the spec as your first message. It may ask you up to 3 questions first.",
-            "Check the screens it builds with placeholder data. Then ask it to connect real data one page at a time, in the order of the Pages table. Keep each change small.",
-          ]
-        : [
-            "Make an empty folder and open your coding agent there.",
-            "Paste the spec as your first message. It saves it as SPEC.md and asks you a few questions.",
-            "Then say \u201CDo T1\u201D, review it, commit, start a fresh session, and say \u201CDo T2\u201D. Carry on like that.",
-          ];
+    const uiFirst = target === "lovable" || target === "bolt";
+    const steps = uiFirst
+      ? [
+          `Start a new project in ${target === "lovable" ? "Lovable" : "Bolt"}.`,
+          "Paste the spec as your first message. It may ask you up to 3 questions first.",
+          "Check the screens it builds with placeholder data. Then ask it to connect real data one page at a time, in the order of the Pages table. Keep each change small.",
+        ]
+      : [
+          "Make an empty folder and open your coding agent there.",
+          "Paste the spec as your first message. It saves it as SPEC.md and asks you a few questions.",
+          "Then say \u201CDo T1\u201D, review it, commit, start a fresh session, and say \u201CDo T2\u201D. Carry on like that.",
+        ];
     return h(
       "div",
       { class: "finish" },
@@ -303,13 +294,35 @@ export function mountApp(main: HTMLElement): void {
             "button",
             { type: "button", class: "btn", onclick: () => downloadSpec() },
             icon("download"),
-            "Download .md",
+            uiFirst ? "Download .md" : "Download SPEC.md",
           ),
+          uiFirst
+            ? null
+            : h(
+                "button",
+                { type: "button", class: "btn", onclick: () => downloadAgents() },
+                icon("fileText"),
+                "AGENTS.md",
+              ),
+        ),
+        h(
+          "div",
+          { class: "finish__target" },
+          h("label", { class: "finish__target-label", for: "finish-target" }, "Written for"),
           h(
-            "button",
-            { type: "button", class: "btn", onclick: () => downloadAgents() },
-            icon("fileText"),
-            "AGENTS.md",
+            "span",
+            { class: "finish__target-control" },
+            h(
+              "select",
+              {
+                id: "finish-target",
+                onchange: (event: Event) => changeTarget((event.target as HTMLSelectElement).value as Target),
+              },
+              TARGETS.map((option) =>
+                h("option", { value: option.id, selected: option.id === target }, option.label),
+              ),
+            ),
+            icon("chevronUp", "finish__target-chevron"),
           ),
         ),
       ),
@@ -329,6 +342,15 @@ export function mountApp(main: HTMLElement): void {
             ),
           ),
         ),
+        uiFirst
+          ? null
+          : h(
+              "p",
+              { class: "finish__next" },
+              "Optional: for a fuller kickoff with a PRD, threat model and CI, run ",
+              h("a", { href: "https://github.com/abdullahafaq/groundwork", rel: "noopener" }, "groundwork"),
+              ". It imports SPEC.md.",
+            ),
       ),
       h(
         "button",
@@ -442,7 +464,11 @@ export function mountApp(main: HTMLElement): void {
   function renderPreview(): void {
     previewFrame = 0;
     const markdown = generateSpec(state, target);
-    preview.render(markdown, { filename: specFilename(), empty: state.appType === null, flash: !skipFlash });
+    preview.render(markdown, {
+      filename: specFilename(target, state.projectName),
+      empty: state.appType === null,
+      flash: !skipFlash,
+    });
     skipFlash = false;
     const count = countWords(markdown);
     showCount.textContent = `${count.toLocaleString("en-GB")} words`;
@@ -503,6 +529,19 @@ export function mountApp(main: HTMLElement): void {
     }
   }
 
+  function changeTarget(next: Target): void {
+    target = next;
+    writeTarget(next);
+    preview.setTarget(next);
+    schedulePreview(false);
+    // The Finish steps and the AGENTS.md button depend on the target, so redraw them.
+    if (finished) {
+      const hadFocus = tray.contains(document.activeElement);
+      renderStep(false);
+      if (hadFocus) tray.querySelector<HTMLSelectElement>("#finish-target")?.focus({ preventScroll: true });
+    }
+  }
+
   function goTo(index: number, focus: boolean): void {
     if (index < 0 || index >= STEPS.length) return;
     stepIndex = index;
@@ -559,8 +598,8 @@ export function mountApp(main: HTMLElement): void {
   }
 
   function downloadSpec(): void {
-    downloadText(specFilename(), generateSpec(state, target));
-    feedback.announce(`Downloaded ${specFilename()}.`);
+    downloadText(specFilename(target, state.projectName), generateSpec(state, target));
+    feedback.announce(`Downloaded ${specFilename(target, state.projectName)}.`);
   }
 
   function downloadAgents(): void {

@@ -88,12 +88,12 @@ The same answers make a slightly different prompt for each tool. The content is 
 | Target | What changes |
 |---|---|
 | Any AI | Neutral wording. T1 saves the spec as `SPEC.md` and adds a short `AGENTS.md` that points to it. |
-| Claude Code | T1 saves the spec as `SPEC.md` and adds a short `CLAUDE.md` that points to it and lists the commands. Plan mode is suggested before each task. |
+| Claude Code | T1 saves the spec as `SPEC.md` and adds a short `AGENTS.md` that points to it and lists the commands, plus a `CLAUDE.md` that starts with `@AGENTS.md` so Claude Code imports it instead of copying it. Plan mode is suggested before each task. |
 | Codex | Codex reads `AGENTS.md`, so T1 saves `SPEC.md` and a short `AGENTS.md` that points to it. It plans before code, like the others. |
 | Grok Build | Formerly Cursor. The id stays `cursor` so saved state and share links keep working. It still reads `AGENTS.md` and `.cursor/rules/*.mdc`, so T1 saves `SPEC.md` and a short `AGENTS.md`, or a `.cursor/rules/spec.mdc` with `alwaysApply: true` that points to it. |
 | Lovable and Bolt | Shorter and UI-first, because these tools build the interface first: up to 3 questions, every screen with placeholder data, then real data one page at a time. No Build plan and no `SPEC.md`. It also asks them to say so if part of the stack isn't something they can build. The data model, out-of-scope list and non-negotiables stay. |
 
-There's also an **AGENTS.md** download button next to **Download .md**. It's a separate, short file (under 60 lines) for the root of your repo. `AGENTS.md` loads into every session and costs context each time, so it holds only standing rules, shaped like the table in the howtovibe AGENTS.md lesson:
+There's also an **AGENTS.md** download button next to **Download SPEC.md** (not shown for Lovable and Bolt, which don't use it). It's a separate, short file (under 60 lines) for the root of your repo. `AGENTS.md` loads into every session and costs context each time, so it holds only standing rules, shaped like the table in the howtovibe AGENTS.md lesson:
 
 | Section | What it holds |
 |---|---|

@@ -45,7 +45,7 @@ The step list summarises your answers, the middle panel asks one question at a t
 - **Help when you are unsure.** Ask the AI to suggest pages or data you missed, or have the stack picked for you, or choose each of the five stack parts yourself.
 - **A live spec** next to the questions, readable as a document or as raw Markdown.
 - **A build plan,** not just a description: one task per page, each with a checkable "Done when".
-- **Downloads.** The full spec as `.md`, plus a short `AGENTS.md` (under 60 lines) of standing rules for your repo.
+- **Downloads.** The full spec as `SPEC.md` (Lovable and Bolt get `<project>-spec.md`), plus a short `AGENTS.md` (under 60 lines) of standing rules for your repo.
 - **Share links.** Your answers are encoded in the address after the `#`.
 
 ## How to use it
@@ -54,7 +54,7 @@ The step list summarises your answers, the middle panel asks one question at a t
 2. Answer the six steps. The spec updates as you go, and your answers are saved if you refresh.
 3. Choose the tool you are using (see [targets](#targets)).
 4. On the last screen, "Your spec is ready", copy the spec or download it.
-5. Paste it as your first message, or save it as `SPEC.md` in your repo. If you downloaded `AGENTS.md`, put that at the repo root too.
+5. Paste it as your first message, or save the download as `SPEC.md` in your repo. If you downloaded `AGENTS.md`, put that at the repo root too.
 6. Ask your AI to do one task at a time, starting with T1, and review each change before moving on.
 
 | Step | What you answer |
@@ -83,7 +83,7 @@ The content stays the same. The framing changes to suit each tool.
 | Target | What changes |
 | --- | --- |
 | **Any AI** | Neutral wording that works in any chat or coding tool. |
-| **Claude Code** | T1 saves the spec as `SPEC.md` and adds a short `CLAUDE.md` that points to it. Plan mode before each task. |
+| **Claude Code** | T1 saves the spec as `SPEC.md` and adds a short `AGENTS.md` plus a `CLAUDE.md` that starts with `@AGENTS.md`. Plan mode before each task. |
 | **Codex** | T1 saves `SPEC.md` and a short `AGENTS.md` that points to it. Plans before code. |
 | **Grok Build** | Formerly Cursor. T1 saves `SPEC.md` and a short `AGENTS.md`, or a `.cursor/rules/spec.mdc` rule, that points to it. |
 | **Lovable** | Shorter and UI-first: screens with placeholder data, then real data page by page. No build plan. |
