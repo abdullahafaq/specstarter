@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="specstarter" width="420">
+  <img src="assets/specstarter-logo.svg" alt="specstarter" width="420">
 </p>
 
 <p align="center">
