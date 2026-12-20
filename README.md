@@ -30,7 +30,7 @@ AI coding tools build what you describe. If you describe an app in one line, the
 
 specstarter asks six short questions, mostly by clicking, and writes a structured spec: what to build, what not to build yet, how the AI should work, and a build plan broken into small tasks that each end in a check you can run. You paste it into your AI tool, or save it in your repo, instead of a one-line wish.
 
-The spec follows the method taught in the free [howtovibe](https://abdullahafaq.github.io/howtovibe/) course.
+The spec follows the method taught in the free [howtovibe](https://howtovibe.iabd.dev/) course.
 
 ## Screenshot
 
@@ -147,7 +147,7 @@ Contributions are welcome, and many need no UI work: a new app type, a clearer s
 
 | Project | What it is |
 | --- | --- |
-| [howtovibe](https://abdullahafaq.github.io/howtovibe/) | The free course on building with AI the proper way. The spec format comes from it. |
+| [howtovibe](https://howtovibe.iabd.dev/) | The free course on building with AI the proper way. The spec format comes from it. |
 | [groundwork](https://github.com/abdullahafaq/groundwork) | A fuller kickoff as an Agent Skills bundle that works in any agent (Claude Code, Codex, Grok Build, Copilot, Antigravity, Gemini, or `npx skills add abdullahafaq/groundwork`): PRD, architecture, threat model, roadmap and a set-up repo. |
 | [vibepatrol](https://github.com/abdullahafaq/vibepatrol) | A safety scan for AI-built apps. Run `npx vibepatrol` before you ship. |
 

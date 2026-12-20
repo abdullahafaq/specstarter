@@ -14,7 +14,7 @@ The prompt fixes that by doing three things:
 2. **Deciding the what-not** (out of scope) so it doesn't overbuild.
 3. **Deciding the how** (a numbered build plan, one task per session, plan first, stop for review) so it works like a careful engineer instead of a firehose.
 
-The how follows the [howtovibe](https://abdullahafaq.github.io/howtovibe/) course. Each task is one small loop with a "Done when" you can check: goal, context, constraints, done when. The spec is saved in the repo as `SPEC.md`, so every fresh session starts from it, and `TODO.md` carries what happened last time.
+The how follows the [howtovibe](https://howtovibe.iabd.dev/) course. Each task is one small loop with a "Done when" you can check: goal, context, constraints, done when. The spec is saved in the repo as `SPEC.md`, so every fresh session starts from it, and `TODO.md` carries what happened last time.
 
 ## Section by section
 
