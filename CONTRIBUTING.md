@@ -14,7 +14,7 @@ These are what make specstarter trustworthy, so every change has to keep them:
 
 ## Set up
 
-You need [Node.js](https://nodejs.org/) 20.19 or newer (CI runs Node 26).
+You need [Node.js](https://nodejs.org/) 22.12 or later (CI runs Node 26).
 
 ```bash
 git clone https://github.com/abdullahafaq/specstarter.git

@@ -61,7 +61,8 @@ export const TARGETS: readonly TargetOption[] = [
   {
     id: "claude-code",
     label: "Claude Code",
-    description: "Saves the spec as SPEC.md with a short CLAUDE.md, then works one task per session.",
+    description:
+      "Saves the spec as SPEC.md with a short AGENTS.md that CLAUDE.md imports, then works one task per session.",
   },
   {
     id: "codex",
@@ -409,15 +410,27 @@ function testFocus(ctx: Context): string {
   return ctx.appType?.testFocus ?? "data rules, permissions and any calculations";
 }
 
-/** The short file that points an agent at SPEC.md, by target. */
-function pointerFile(ctx: Context): string {
-  return ctx.target === "claude-code" ? "CLAUDE.md" : "AGENTS.md";
+/** Static sites (like a portfolio) have no data store, so nothing is saved or read back. */
+function isStaticSite(ctx: Context): boolean {
+  return ctx.appType?.id === "portfolio" || (!ctx.pickForMe && ctx.stack.id === "astro-static");
 }
 
 /** The first, thinnest end-to-end version: what to build, where it runs and what I should be able to do. */
 function skeletonTask(ctx: Context): { build: string; done: string } {
   const data = hasData(ctx);
   let proves: string;
+  if (!data || isStaticSite(ctx)) {
+    // No data store: the skeleton is one deployed page, with no record to save.
+    if (ctx.platform === "mobile")
+      return { build: "run it on a real phone", done: "I can see one real screen on the phone" };
+    if (ctx.platform === "extension")
+      return { build: "load it as an unpacked extension", done: "I can see it working in the browser" };
+    if (ctx.platform !== "api")
+      return {
+        build: `deploy it to ${deployTarget(ctx)}`,
+        done: `I can open one page at the live URL and it loads with real content`,
+      };
+  }
   if (ctx.platform === "api")
     proves = "call one real endpoint that reads from the database and see the health check return 200";
   else if (ctx.hasAccounts && data) proves = "sign up, sign in, save one record and read it back";
@@ -482,7 +495,6 @@ function howToWorkSection(ctx: Context): string {
 
 function buildPlanSection(ctx: Context): string | null {
   if (!hasBuildPlan(ctx)) return null;
-  const file = pointerFile(ctx);
   const tasks: string[] = [];
   const add = (name: string, body: string, done: string) => {
     tasks.push(`- **T${tasks.length + 1}: ${name}.** ${body ? `${body} ` : ""}Done when: ${done}`);
@@ -491,10 +503,14 @@ function buildPlanSection(ctx: Context): string | null {
   const pointer =
     ctx.target === "cursor"
       ? "a short AGENTS.md that points to both (or `.cursor/rules/spec.mdc` with `alwaysApply: true`)"
-      : `a short ${file} that points to both`;
+      : "a short AGENTS.md that points to both";
   add(
     "Project setup",
-    `Create the repo with this spec saved as SPEC.md, so every new session starts from it, a TODO.md and ${pointer} and lists the commands. Get run, lint, typecheck, test and build working. Add \`.env.example\` and \`.gitignore\`.`,
+    `Create the repo with this spec saved as SPEC.md (so every new session starts from it), plus a TODO.md and ${pointer} and lists the commands.${
+      ctx.target === "claude-code"
+        ? " Also add a CLAUDE.md that starts with the line `@AGENTS.md`, so Claude Code imports it instead of duplicating it."
+        : ""
+    } Get run, lint, typecheck, test and build working. Add \`.env.example\` and \`.gitignore\`.`,
     "all five commands run on the empty project.",
   );
 
@@ -507,6 +523,30 @@ function buildPlanSection(ctx: Context): string | null {
 
   for (const page of ctx.pages) {
     add(page.label, page.purpose, `${page.doneWhen}.`);
+  }
+  if (ctx.platform === "api") {
+    const resources = [
+      ...ctx.entities.filter((e) => e.id !== "api-key" && e.id !== "usage").map((e) => e.label),
+      ...ctx.customEntities.map((e) => e.name),
+    ].map((label) => label.replace(/\s*\(.*\)\s*$/, ""));
+    if (ctx.entities.some((e) => e.id === "api-key"))
+      add(
+        "API key auth",
+        "Add the key check on every endpoint except the health check, with a command-line script that creates a key and shows it once. Store only a hash.",
+        "a request with no key or a wrong key gets 401, and a request with a valid key goes through.",
+      );
+    for (const resource of resources)
+      add(
+        `${resource} endpoints`,
+        `Add create, read, list, update and delete endpoints for ${resource}, with input validation and consistent JSON errors.`,
+        "each endpoint returns the right success status and the right error status for bad input or a missing record, shown with an example request.",
+      );
+    if (ctx.entities.some((e) => e.id === "usage"))
+      add(
+        "Usage recording",
+        "Record one usage record per key per day for every authenticated request, and enforce the rate limit from it.",
+        "calling an endpoint raises today's request count, and going over the limit returns 429.",
+      );
   }
   for (const custom of ctx.customPages) {
     add(
@@ -536,8 +576,12 @@ function buildPlanSection(ctx: Context): string | null {
   );
   add(
     "Deploy",
-    "Finish README.md: install, environment variables, run, test and deploy.",
-    "someone who has never seen the project can follow the README and run it.",
+    ctx.platform === "mobile" || ctx.platform === "extension"
+      ? "Finish README.md: install, environment variables, run, test and how to publish."
+      : `Deploy v1 to ${deployTarget(ctx)}, check the live URL, and finish README.md: install, environment variables, run, test and deploy.`,
+    ctx.platform === "mobile" || ctx.platform === "extension"
+      ? "someone who has never seen the project can follow the README and run it."
+      : "the live URL loads and the main flow works there, and the README lets a stranger run it locally.",
   );
 
   return section(
@@ -744,10 +788,10 @@ export function generateAgentsMd(state: SpecState, options: GenerateOptions = {}
   const ctx = resolve(state, "generic");
   const scope = hasOutOfScope(ctx)
     ? `Out of scope for v1: ${[
-        ...ctx.notBuild.map((item) => item.label.toLowerCase()),
+        ...ctx.notBuild.map((item) => item.label),
         ...ctx.customNotBuild.map((item) => item.name.replace(/[.!?]+$/, "")),
       ].join(", ")}.`
-    : "Nothing outside SPEC.md.";
+    : "Only build what SPEC.md describes; ask before adding anything else.";
   return join([
     ctx.name ? `# AGENTS.md: ${ctx.name}` : "# AGENTS.md",
     `Standing rules for AI coding agents working on ${whatWeAreBuilding(ctx)}. Detail lives in SPEC.md, not here.`,

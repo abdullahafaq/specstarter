@@ -4,6 +4,23 @@ All notable changes to specstarter are written down here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-21
+
+Fixes from an audit of the generated spec and the docs.
+
+### Fixed
+
+- The T1 setup sentence read badly for every coding target. It now says to save the spec as `SPEC.md`, add a `TODO.md` and a short `AGENTS.md` that points to both and lists the commands.
+- For Claude Code, T1 now adds a `CLAUDE.md` that starts with `@AGENTS.md`, so it imports the rules instead of copying them.
+- The Deploy task now deploys v1 to the chosen host and checks the live URL, as well as finishing the README.
+- The finish screen steps now match the target. Coding targets keep the `SPEC.md` and "Do T1" flow. Lovable and Bolt get steps that match their spec: paste it as the first message, then connect real data one page at a time.
+- The walking skeleton for sites with no data store (such as a portfolio) is now one page deployed and loading at the live URL, with no record to save.
+- The API app type now gets build tasks for API key auth, create/read/list/update/delete endpoints for each resource, and usage recording, each with a "Done when" check.
+- The List view check no longer says "a new account", so it works for apps without accounts.
+- The downloaded `AGENTS.md` keeps the original casing of out-of-scope items, and says "Only build what SPEC.md describes; ask before adding anything else." when none are listed.
+- The Node requirement is now 22.12 or later in `package.json`, the README and CONTRIBUTING, which is what the test runner needs.
+- The README now describes groundwork as an Agent Skills bundle that works in any agent, not a Claude Code plugin.
+
 ## [0.2.0] - 2026-12-21
 
 A redesign of the app and a rewrite of the spec to follow the [howtovibe](https://abdullahafaq.github.io/howtovibe/) course.
@@ -48,5 +65,6 @@ The first release.
 - Docs: [CUSTOMISING.md](docs/CUSTOMISING.md) for adding app types, pages, data and stacks, and [PROMPT-DESIGN.md](docs/PROMPT-DESIGN.md) for why the prompt is built the way it is.
 - CI (lint, typecheck, test and build) and automatic deploys to GitHub Pages.
 
+[0.2.1]: https://github.com/abdullahafaq/specstarter/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/abdullahafaq/specstarter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/abdullahafaq/specstarter/releases/tag/v0.1.0

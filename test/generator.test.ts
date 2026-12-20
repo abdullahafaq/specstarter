@@ -389,17 +389,50 @@ describe("target wording", () => {
   it("asks coding agents to save the spec as SPEC.md in the repo, with a short pointer file", () => {
     const pointers: [Target, string][] = [
       ["generic", "AGENTS.md"],
-      ["claude-code", "CLAUDE.md"],
+      ["claude-code", "AGENTS.md"],
       ["codex", "AGENTS.md"],
       ["cursor", "AGENTS.md"],
     ];
     for (const [target, file] of pointers) {
       const setup = tasks(spec(target))[0] ?? "";
-      expect(setup).toContain("saved as SPEC.md");
+      expect(setup).toContain("saved as SPEC.md (so every new session starts from it), plus a TODO.md and");
       expect(setup).toContain(`a short ${file} that points to both`);
     }
-    expect(tasks(spec("claude-code"))[0]).not.toContain("AGENTS.md");
     expect(tasks(spec("codex"))[0]).not.toContain("CLAUDE.md");
+  });
+
+  it("has Claude Code import AGENTS.md from CLAUDE.md, and no other target mention it", () => {
+    expect(tasks(spec("claude-code"))[0]).toContain("CLAUDE.md that starts with the line `@AGENTS.md`");
+    for (const target of ["generic", "codex", "cursor"] as const)
+      expect(tasks(spec(target))[0]).not.toContain("@AGENTS.md");
+  });
+
+  it("makes the Deploy task deploy and check the live URL", () => {
+    const list = tasks(spec("generic"));
+    const deploy = list[list.length - 1] ?? "";
+    expect(deploy).toContain("Deploy v1 to Vercel");
+    expect(deploy).toContain("the live URL loads and the main flow works there");
+  });
+
+  it("makes a static site's skeleton one page at the live URL, with no record", () => {
+    const skeleton = tasks(generateSpec(stateFor("portfolio", { entities: ["showcase"] })))[1] ?? "";
+    expect(skeleton).toContain("I can open one page at the live URL");
+    expect(skeleton).not.toContain("save one record");
+  });
+
+  it("adds endpoint, key auth and usage tasks for an API", () => {
+    const list = tasks(generateSpec(stateFor("api")));
+    const text = list.join("\n");
+    expect(text).toContain("API key auth");
+    expect(text).toContain("Item endpoints");
+    expect(text).toContain("Usage recording");
+    expect(text).toContain("a request with no key or a wrong key gets 401");
+    const names = list.map((task) => task.split("**")[1]?.replace(/^T\d+: /, ""));
+    expect(names.indexOf("Item endpoints.")).toBeGreaterThan(names.indexOf("Health check."));
+  });
+
+  it("words the list view check without accounts", () => {
+    expect(getPage("list")?.doneWhen).not.toContain("account");
   });
 
   it("no longer asks for PLAN.md: the Build plan replaces it", () => {
@@ -613,13 +646,14 @@ describe("generateAgentsMd", () => {
   it("puts the out-of-scope list on one line", () => {
     const scope = sectionBody(generateAgentsMd(fullState()), "Scope").trim();
     expect(scope.split("\n")).toHaveLength(1);
-    expect(scope).toContain("Build only the current task. Out of scope for v1: payments");
+    expect(scope).toContain("Build only the current task. Out of scope for v1: Payments");
+    expect(scope).not.toContain("ai features");
     expect(scope).toContain("dark mode.");
   });
 
   it("says so when nothing is out of scope", () => {
     const scope = sectionBody(generateAgentsMd(fullState({ notBuild: [], customNotBuild: [] })), "Scope");
-    expect(scope).toContain("Nothing outside SPEC.md.");
+    expect(scope).toContain("Only build what SPEC.md describes; ask before adding anything else.");
   });
 
   it("lists default commands for the stack, marked as updatable", () => {

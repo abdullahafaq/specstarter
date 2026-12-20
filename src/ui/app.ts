@@ -277,11 +277,18 @@ export function mountApp(main: HTMLElement): void {
       icon("copy"),
       copyLabel,
     );
-    const steps = [
-      "Make an empty folder and open your coding agent there.",
-      "Paste the spec as your first message. It saves it as SPEC.md and asks you a few questions.",
-      "Then say \u201CDo T1\u201D, review it, commit, start a fresh session, and say \u201CDo T2\u201D. Carry on like that.",
-    ];
+    const steps =
+      target === "lovable" || target === "bolt"
+        ? [
+            `Start a new project in ${target === "lovable" ? "Lovable" : "Bolt"}.`,
+            "Paste the spec as your first message. It may ask you up to 3 questions first.",
+            "Check the screens it builds with placeholder data. Then ask it to connect real data one page at a time, in the order of the Pages table. Keep each change small.",
+          ]
+        : [
+            "Make an empty folder and open your coding agent there.",
+            "Paste the spec as your first message. It saves it as SPEC.md and asks you a few questions.",
+            "Then say \u201CDo T1\u201D, review it, commit, start a fresh session, and say \u201CDo T2\u201D. Carry on like that.",
+          ];
     return h(
       "div",
       { class: "finish" },

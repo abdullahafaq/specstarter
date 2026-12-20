@@ -101,7 +101,7 @@ The content stays the same. The framing changes to suit each tool.
 
 ## Run locally
 
-You need [Node.js](https://nodejs.org) 20.19 or newer.
+You need [Node.js](https://nodejs.org) 22.12 or later.
 
 ```bash
 git clone https://github.com/abdullahafaq/specstarter.git
@@ -148,7 +148,7 @@ Contributions are welcome, and many need no UI work: a new app type, a clearer s
 | Project | What it is |
 | --- | --- |
 | [howtovibe](https://abdullahafaq.github.io/howtovibe/) | The free course on building with AI the proper way. The spec format comes from it. |
-| [groundwork](https://github.com/abdullahafaq/groundwork) | A fuller kickoff as a Claude Code plugin: PRD, architecture, threat model, roadmap and a set-up repo. |
+| [groundwork](https://github.com/abdullahafaq/groundwork) | A fuller kickoff as an Agent Skills bundle that works in any agent (Claude Code, Codex, Grok Build, Copilot, Antigravity, Gemini, or `npx skills add abdullahafaq/groundwork`): PRD, architecture, threat model, roadmap and a set-up repo. |
 | [vibepatrol](https://github.com/abdullahafaq/vibepatrol) | A safety scan for AI-built apps. Run `npx vibepatrol` before you ship. |
 
 ## Licence

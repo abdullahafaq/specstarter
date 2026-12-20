@@ -65,7 +65,7 @@ export const PAGES: PageOption[] = [
     label: "List view",
     purpose: "Shows all items with sorting and simple filters, and a helpful empty state on first use.",
     access: "signed-in",
-    doneWhen: "items sort and filter correctly, and a new account shows the empty state",
+    doneWhen: "items sort and filter correctly, and with no items yet, it shows the empty state",
     appliesTo: ["web-app", "internal-tool", "mobile-app", "personal-tool", "student-project"],
   },
   {
