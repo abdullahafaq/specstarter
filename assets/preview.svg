@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="840" viewBox="0 0 1280 840" role="img" aria-labelledby="title desc">
+<title id="title">specstarter preview</title>
+<desc id="desc">A drawing of the specstarter app. On the left, a six-step wizard (What, Who, Pages, Data, Stack, Not building) is on step 3, with suggested pages ticked for a tutor booking marketplace. On the right, the live spec preview shows the Out of scope for v1 and How to work sections, with buttons to copy the spec, download it as Markdown, download AGENTS.md and share a link.</desc>
+<defs>
+<clipPath id="win"><rect width="1280" height="840" rx="18"/></clipPath>
+<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6EFCF"/><stop offset="0.35" stop-color="#FBF7E8"/><stop offset="1" stop-color="#FEFDF9"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FEFDF9" stop-opacity="0"/><stop offset="1" stop-color="#FEFDF9"/></linearGradient>
+</defs>
+<g clip-path="url(#win)">
+<rect width="1280" height="840" fill="#FAF7EF"/>
+<rect width="1280" height="44" fill="#ECE8DC"/>
+<path d="M0 44.5H1280" stroke="#CED8CB"/>
+<circle cx="24" cy="22" r="6" fill="#D6D1C3"/>
+<circle cx="44" cy="22" r="6" fill="#D6D1C3"/>
+<circle cx="64" cy="22" r="6" fill="#D6D1C3"/>
+<rect x="440" y="11" width="400" height="22" rx="11" fill="#FAF7EF"/>
+<path d="M456 18.5v-1.5a3 3 0 0 1 6 0v1.5M454.5 18.5h9v6h-9z" fill="none" stroke="#6A7871" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="640" y="26.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#4F5F57">abdullahafaq.github.io/specstarter</text>
+<g transform="translate(28 58) scale(0.5)"><rect width="64" height="64" rx="14" fill="#0C1C16"/><path d="M19 18V46" stroke="#2B3934" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="18" r="7" fill="#53C48E"/><path d="M15.8 18.1l2.2 2.2 4.4-4.5" fill="none" stroke="#0C1C16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="31" y="14" width="22" height="8" rx="4" fill="#FAF7EF"/><circle cx="19" cy="32" r="5.5" fill="#0C1C16" stroke="#FAF7EF" stroke-width="2.6"/><rect x="31" y="28" width="17" height="8" rx="4" fill="#FAF7EF" fill-opacity="0.72"/><circle cx="19" cy="46" r="5.5" fill="#0C1C16" stroke="#4F5F57" stroke-width="2.6"/><rect x="31" y="42" width="12" height="8" rx="4" fill="#4F5F57"/></g>
+<text x="70" y="80" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="-0.3" fill="#0C1C16">specstarter</text>
+<text x="186" y="79" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#4F5F57">Six clicks from a vague idea to a clean spec your AI can actually build.</text>
+<path d="M1164 68.5a7.5 7.5 0 1 0 8.5 8.5 6 6 0 0 1-8.5-8.5z" fill="none" stroke="#2B3934" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1200" cy="74" r="7.5" fill="none" stroke="#2B3934" stroke-width="1.6"/><path d="M1197.5 81.2v-2.6c0-1 .5-1.6 1-2-2.6-.3-4-1.3-4-3.8 0-.9.3-1.6.9-2.2-.1-.5-.2-1.3.1-2.1 0 0 .8-.2 2.3.9a7 7 0 0 1 4 0c1.5-1.1 2.3-.9 2.3-.9.3.8.2 1.6.1 2.1.6.6.9 1.3.9 2.2 0 2.5-1.4 3.5-4 3.8.5.4 1 1 1 2v2.6" fill="none" stroke="#2B3934" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1214" y="79" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500" fill="#2B3934">GitHub</text>
+<path d="M0 100.5H1280" stroke="#CED8CB"/>
+<text font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-0.6" fill="#0C1C16"><tspan x="28" y="146">Turn your app idea into</tspan><tspan x="28" y="178">a spec your AI can build</tspan></text>
+<text x="28" y="208" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" fill="#2B3934">Six short steps, mostly clicks. The spec writes itself as you go.</text>
+<circle cx="40" cy="246" r="11" fill="#007948"/><path d="M35 246.3l3.3 3.3 6.4-6.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="279" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#0C1C16">What</text>
+<rect x="28" y="290" width="90" height="3" rx="1.5" fill="#007948"/>
+<circle cx="138" cy="246" r="11" fill="#007948"/><path d="M133 246.3l3.3 3.3 6.4-6.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="126" y="279" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#0C1C16">Who</text>
+<rect x="126" y="290" width="90" height="3" rx="1.5" fill="#007948"/>
+<circle cx="236" cy="246" r="11" fill="#0C1C16"/><text x="236" y="250.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#FAF7EF">3</text>
+<text x="224" y="279" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0C1C16">Pages</text>
+<rect x="224" y="290" width="90" height="3" rx="1.5" fill="#007948"/>
+<circle cx="334" cy="246" r="10.2" fill="#FEFDF9" stroke="#CED8CB" stroke-width="1.6"/><text x="334" y="250.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#4F5F57">4</text>
+<text x="322" y="279" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#4F5F57">Data</text>
+<rect x="322" y="290" width="90" height="3" rx="1.5" fill="#CED8CB"/>
+<circle cx="432" cy="246" r="10.2" fill="#FEFDF9" stroke="#CED8CB" stroke-width="1.6"/><text x="432" y="250.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#4F5F57">5</text>
+<text x="420" y="279" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#4F5F57">Stack</text>
+<rect x="420" y="290" width="90" height="3" rx="1.5" fill="#CED8CB"/>
+<circle cx="530" cy="246" r="10.2" fill="#FEFDF9" stroke="#CED8CB" stroke-width="1.6"/><text x="530" y="250.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#4F5F57">6</text>
+<text x="518" y="279" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#4F5F57">Not building</text>
+<rect x="518" y="290" width="90" height="3" rx="1.5" fill="#CED8CB"/>
+<rect x="28.5" y="312.5" width="583" height="500" rx="14" fill="url(#card)" stroke="#E6DFC2"/>
+<text x="54" y="344" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#4F5F57">Step 3 of 6</text>
+<text x="54" y="372" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.3" fill="#0C1C16">Which pages does it need?</text>
+<circle cx="62" cy="394" r="6.5" fill="none" stroke="#007948" stroke-width="1.4"/><path d="M62 393v4.2M62 390.6v.1" stroke="#007948" stroke-width="1.5" stroke-linecap="round"/>
+<text font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2B3934"><tspan x="78" y="398.5">A page list is the quickest way to stop the AI inventing screens</tspan><tspan x="78" y="417">you never asked for.</tspan></text>
+<rect x="52.5" y="436.5" width="535" height="46" rx="10" fill="#EAF7EF" stroke="#9FD9B9"/>
+<rect x="66" y="450" width="18" height="18" rx="5" fill="#007948"/><path d="M70 459.3l3.2 3.2 6.3-6.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="456" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0C1C16">Home</text>
+<text x="98" y="473" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#4F5F57">Explains what it does in one screen and points people to the main action.</text>
+<rect x="52.5" y="490.5" width="535" height="46" rx="10" fill="#EAF7EF" stroke="#9FD9B9"/>
+<rect x="66" y="504" width="18" height="18" rx="5" fill="#007948"/><path d="M70 513.3l3.2 3.2 6.3-6.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="510" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0C1C16">Sign up and sign in</text>
+<text x="98" y="527" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#4F5F57">Create an account, sign in, sign out and reset a forgotten password.</text>
+<rect x="52.5" y="544.5" width="535" height="46" rx="10" fill="#EAF7EF" stroke="#9FD9B9"/>
+<rect x="66" y="558" width="18" height="18" rx="5" fill="#007948"/><path d="M70 567.3l3.2 3.2 6.3-6.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="564" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0C1C16">Browse listings</text>
+<text x="98" y="581" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#4F5F57">Lets visitors look through listings with simple filters (category, price, date).</text>
+<rect x="52.5" y="598.5" width="535" height="46" rx="10" fill="#EAF7EF" stroke="#9FD9B9"/>
+<rect x="66" y="612" width="18" height="18" rx="5" fill="#007948"/><path d="M70 621.3l3.2 3.2 6.3-6.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="618" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0C1C16">Listing page</text>
+<text x="98" y="635" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#4F5F57">Everything about one listing: photos, description, price, availability and reviews.</text>
+<rect x="52.5" y="652.5" width="535" height="46" rx="10" fill="#EAF7EF" stroke="#9FD9B9"/>
+<rect x="66" y="666" width="18" height="18" rx="5" fill="#007948"/><path d="M70 675.3l3.2 3.2 6.3-6.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="672" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0C1C16">Booking flow</text>
+<text x="98" y="689" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#4F5F57">Pick a time or quantity, review the details and confirm the booking.</text>
+<rect x="52.5" y="706.5" width="535" height="46" rx="10" fill="#FEFDF9" stroke="#CED8CB"/>
+<rect x="66.75" y="720.75" width="16.5" height="16.5" rx="4.5" fill="#FEFDF9" stroke="#CED8CB" stroke-width="1.5"/>
+<text x="98" y="726" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0C1C16">Blog</text>
+<text x="98" y="743" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#4F5F57">Short posts or updates, listed newest first.</text>
+<rect x="52.5" y="760.5" width="535" height="40" rx="10" fill="none" stroke="#C9C3A8" stroke-dasharray="4 4"/>
+<path d="M71 781h10M76 776v10" stroke="#4F5F57" stroke-width="1.6" stroke-linecap="round"/>
+<text x="94" y="785.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#4F5F57">Add your own page</text>
+<text x="652" y="148" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="-0.3" fill="#0C1C16">Your spec</text>
+<rect x="916" y="126" width="336" height="34" rx="10" fill="#EEF2E6"/>
+<rect x="920" y="130" width="62" height="26" rx="7" fill="#FEFDF9" stroke="#CED8CB"/>
+<text x="951.0" y="147.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0C1C16">Any AI</text>
+<text x="1031.0" y="147.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" fill="#2B3934">Claude Code</text>
+<text x="1111.0" y="147.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" fill="#2B3934">Cursor</text>
+<text x="1176.0" y="147.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" fill="#2B3934">Lovable</text>
+<text x="1229.0" y="147.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" fill="#2B3934">Bolt</text>
+<text x="652" y="186" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#4F5F57">Neutral wording that works in any chat or coding tool.</text>
+<rect x="652.5" y="202.5" width="599" height="538" rx="14" fill="#FEFDF9" stroke="#CED8CB"/>
+<path d="M671 216.5h7l3.5 3.5v9.5h-10.5z" fill="none" stroke="#2B3934" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="690" y="228" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#2B3934">tutorslot-spec.md</text>
+<text x="1234" y="228" text-anchor="end" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#6A7871">1,538 words</text>
+<path d="M653 244.5h598" stroke="#CED8CB" stroke-dasharray="3 3"/>
+<text x="676" y="276" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#6A7871" font-weight="400">## </tspan><tspan fill="#00654B" font-weight="700">Out of scope for v1</tspan></text>
+<text x="676" y="318" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#24312C" font-weight="400">Do not build these, even if it seems helpful. If you think v1</tspan></text>
+<text x="676" y="339" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#24312C" font-weight="400">can't work without one, stop and ask me.</tspan></text>
+<text x="676" y="381" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#6A7871" font-weight="400">- </tspan><tspan fill="#6A7871" font-weight="400">**</tspan><tspan fill="#0F241D" font-weight="700">Payments</tspan><tspan fill="#6A7871" font-weight="400">**</tspan><tspan fill="#24312C" font-weight="400">: No checkout, subscriptions, invoices or</tspan></text>
+<text x="676" y="402" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#24312C" font-weight="400">Stripe. Payment happens outside the app in v1.</tspan></text>
+<text x="676" y="423" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#6A7871" font-weight="400">- </tspan><tspan fill="#6A7871" font-weight="400">**</tspan><tspan fill="#0F241D" font-weight="700">Social login</tspan><tspan fill="#6A7871" font-weight="400">**</tspan><tspan fill="#24312C" font-weight="400">: Email and password only. No Google,</tspan></text>
+<text x="676" y="444" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#24312C" font-weight="400">GitHub or Apple sign-in.</tspan></text>
+<text x="676" y="465" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#6A7871" font-weight="400">- </tspan><tspan fill="#6A7871" font-weight="400">**</tspan><tspan fill="#0F241D" font-weight="700">Admin dashboard</tspan><tspan fill="#6A7871" font-weight="400">**</tspan><tspan fill="#24312C" font-weight="400">: No admin screens. Manage data</tspan></text>
+<text x="676" y="486" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#24312C" font-weight="400">through the database's own dashboard for now.</tspan></text>
+<text x="676" y="528" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#6A7871" font-weight="400">## </tspan><tspan fill="#00654B" font-weight="700">How to work</tspan></text>
+<text x="676" y="570" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#6A7871" font-weight="400">1. </tspan><tspan fill="#24312C" font-weight="400">Ask me up to 5 clarifying questions before you start. Only</tspan></text>
+<text x="676" y="591" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#24312C" font-weight="400">ask about things that would change what you build, then wait</tspan></text>
+<text x="676" y="612" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#24312C" font-weight="400">for my answers.</tspan></text>
+<text x="676" y="633" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#6A7871" font-weight="400">2. </tspan><tspan fill="#24312C" font-weight="400">Propose a file and folder structure and a short build plan,</tspan></text>
+<text x="676" y="654" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#24312C" font-weight="400">then wait for my OK.</tspan></text>
+<text x="676" y="675" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#6A7871" font-weight="400">3. </tspan><tspan fill="#24312C" font-weight="400">Build a walking skeleton first: the thinnest version that</tspan></text>
+<text x="676" y="696" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#24312C" font-weight="400">works end to end (sign up, sign in, save one record and read</tspan></text>
+<text x="676" y="717" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#24312C" font-weight="400">it back), deployed to Vercel.</tspan></text>
+<rect x="653" y="656" width="598" height="84" rx="0" fill="url(#fade)"/>
+<path d="M653 726h598v0.5a14 14 0 0 1-14 14H667a14 14 0 0 1-14-14z" fill="#FEFDF9"/>
+<rect x="652" y="758" width="132" height="40" rx="10" fill="#007948"/><rect x="652" y="795" width="132" height="3" rx="1.5" fill="#005F3A"/>
+
+<text x="692" y="783" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF">Copy spec</text>
+<g fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"><rect x="672" y="773" width="10" height="11" rx="2"/><path d="M669 781v-8.5a2 2 0 0 1 2-2h7.5"/></g>
+<rect x="794.5" y="758.5" width="143" height="39" rx="10" fill="#FEFDF9" stroke="#CED8CB"/>
+
+<text x="834" y="783" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0C1C16">Download .md</text>
+<g fill="none" stroke="#0C1C16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M818 770v10M814 776.5l4 4 4-4M812 785h12"/></g>
+<rect x="948.5" y="758.5" width="123" height="39" rx="10" fill="#FEFDF9" stroke="#CED8CB"/>
+
+<text x="988" y="783" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0C1C16">AGENTS.md</text>
+<g fill="none" stroke="#0C1C16" stroke-width="1.6" stroke-linejoin="round"><path d="M967 770h7l4 4v11.5h-11z"/><path d="M974 770v4h4"/></g>
+<rect x="1082.5" y="758.5" width="121" height="39" rx="10" fill="#FEFDF9" stroke="#CED8CB"/>
+
+<text x="1122" y="783" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0C1C16">Share link</text>
+<g fill="none" stroke="#0C1C16" stroke-width="1.6" stroke-linecap="round"><path d="M1104.5 780.5l3-3"/><path d="M1103 777l-1.5 1.5a3 3 0 0 0 4.2 4.2l1.5-1.5"/><path d="M1109 781l1.5-1.5a3 3 0 0 0-4.2-4.2l-1.5 1.5"/></g>
+</g>
+<rect x="0.5" y="0.5" width="1279" height="839" rx="17.5" fill="none" stroke="#C9C3B4"/>
+</svg>

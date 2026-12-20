@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/abdullahafaq/specstarter/security/advisories/new
+    about: Please report vulnerabilities privately, not as a public issue.
+  - name: Want the full professional kickoff instead?
+    url: https://github.com/abdullahafaq/groundwork
+    about: groundwork writes a PRD, design doc, architecture, threat model and roadmap inside Claude Code.

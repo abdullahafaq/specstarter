@@ -1,0 +1,48 @@
+{
+  "name": "specstarter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Six clicks from a vague idea to a clean spec your AI can actually build.",
+  "keywords": [
+    "spec",
+    "prompt",
+    "prd",
+    "beginners",
+    "ai-coding",
+    "claude-code",
+    "cursor",
+    "lovable",
+    "bolt"
+  ],
+  "homepage": "https://abdullahafaq.github.io/specstarter/",
+  "bugs": {
+    "url": "https://github.com/abdullahafaq/specstarter/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdullahafaq/specstarter.git"
+  },
+  "license": "MIT",
+  "author": "Abdullah Afaq (https://github.com/abdullahafaq)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

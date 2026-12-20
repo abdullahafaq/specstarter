@@ -1,0 +1,39 @@
+name: Improve the prompt
+description: The generated spec made an AI do something dumb, or a section could be clearer.
+title: "prompt: "
+labels: [prompt]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The generated prompt is the whole product, so this is the most useful kind of feedback. [docs/PROMPT-DESIGN.md](https://github.com/abdullahafaq/specstarter/blob/main/docs/PROMPT-DESIGN.md) explains why each section is there.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which tool did you paste it into?
+      options:
+        - Claude Code
+        - Cursor
+        - Lovable
+        - Bolt
+        - Claude, ChatGPT or another chat app
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what-went-wrong
+    attributes:
+      label: What did the AI do wrong?
+      description: Be specific. "It ignored the out-of-scope list and added Stripe" is perfect.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What should the prompt say instead?
+      description: Rough wording is fine.
+  - type: input
+    id: share-link
+    attributes:
+      label: Share link (optional)
+      description: Click **Share link** in the app and paste it here. Only if you're happy for your answers to be public.

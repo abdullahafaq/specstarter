@@ -1,0 +1,54 @@
+name: Suggest an app type
+description: A kind of project that deserves its own card on step 1, with sensible suggested pages, data and "don't build" items.
+title: "app type: "
+labels: [app type]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        App types are just data in `src/data/appTypes.ts`. A good suggestion is something lots of beginners try to build, that the current cards don't fit well.
+
+        If you'd rather add it yourself, [docs/CUSTOMISING.md](https://github.com/abdullahafaq/specstarter/blob/main/docs/CUSTOMISING.md) walks you through it. A pull request is very welcome.
+  - type: input
+    id: name
+    attributes:
+      label: Name of the app type
+      placeholder: Habit or fitness tracker
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Two or three real examples
+      description: Apps people would recognise, or projects you've seen students build.
+      placeholder: Habitica, Strava (the logging part), a uni gym-buddy app
+    validations:
+      required: true
+  - type: textarea
+    id: pages
+    attributes:
+      label: Pages it usually needs
+      description: The ones that should be ticked by default on step 3.
+      placeholder: |
+        - Today (log a habit)
+        - History
+        - Settings
+  - type: textarea
+    id: entities
+    attributes:
+      label: Data it usually needs
+      description: The things it stores, ticked by default on step 4.
+      placeholder: |
+        - Habit (name, schedule, colour)
+        - Check-in (habit, date, note)
+  - type: textarea
+    id: not-build
+    attributes:
+      label: What beginners should NOT build in v1
+      description: The features an AI tends to add that sink the project.
+      placeholder: Social feed, streak leaderboards, push notifications, Apple Health sync
+  - type: textarea
+    id: stack
+    attributes:
+      label: Recommended stack (optional)
+      description: If one of the existing stacks fits best, name it and say why.
